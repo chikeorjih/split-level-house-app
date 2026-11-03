@@ -26,7 +26,7 @@ function floorPt(rc,y){const p=new THREE.Vector3();return rc.ray.intersectPlane(
 function arrDown(e){const rc=arrRay(e),clip=CLIP_TOP.constant;
   if(ARR.sel&&ARR.ring){const h=rc.intersectObject(ARR.ring,true).find(x=>x.object.userData.ringHit);
     if(h){const inst=ARR.sel,c=floorPt(rc,inst.pivot0.y);if(c){ARR.drag={mode:'rot',a0:Math.atan2(c.x-(inst.pivot0.x+inst.dx),c.z-(inst.pivot0.z+inst.dz)),r0:inst.ry};return true;}}}
-  const objs=[];for(const inst of INSTS)if(inst.group&&!inst.hiddenByModel)inst.group.traverse(o=>{if(o.isMesh&&!o.userData.isTwin&&o.visible&&!o.userData.faded)objs.push(o);});
+  const objs=[];for(const inst of INSTS)if(inst.group&&!inst.hiddenByModel&&!inst.hiddenByChoice)inst.group.traverse(o=>{if(o.isMesh&&!o.userData.isTwin&&o.visible&&!o.userData.faded)objs.push(o);});
   const h=rc.intersectObjects(objs,false).find(x=>x.point.y<=clip+.02);if(!h)return false;
   const others=[];for(const tag in TAGS){if(tag==='trees'||tag==='grass')continue;for(const m of meshesOf(tag))if(!m.userData.inst&&m.visible&&!m.userData.faded)others.push(m);}
   const o=rc.intersectObjects(others,false).find(x=>x.point.y<=clip+.02);if(o&&o.distance<h.distance-.05)return false;
@@ -56,6 +56,11 @@ function arrPanel(){const p=$('arr');p.style.display=ARR.on?'block':'none';if(!A
   $('arrName').textContent=i?instLabel(i):'Nothing selected';$('arrSel').style.display=i?'flex':'none';
   const moved=INSTS.filter(x=>x.dx||x.dz||x.ry).length;$('arrCount').textContent=moved?moved+' moved':'';
   $('arrInfo').textContent=i?`Moved ${(Math.round(i.dx*12)/12).toFixed(2)} ft east, ${(Math.round(i.dz*12)/12).toFixed(2)} ft toward the street, turned ${Math.round(((i.ry*180/Math.PI)%360+540)%360-180)}°`:'Tap a piece of furniture to select it.';
+  // a model with alternatives (manifest "choice", e.g. the family room's Drift or Jonathan sectional): one chip per model, the shown one lit
+  const cr=$('arrModel'),cg=i&&i.isModel&&i.model.m.choice,CG=cg?MODELS.filter(R=>R.m.choice===cg):[];cr.hidden=CG.length<2;
+  if(CG.length>1&&cr.dataset.for!==i.key){cr.dataset.for=i.key;cr.textContent='';const lab=document.createElement('span');lab.className='arr-var-lab';lab.textContent='Model';cr.appendChild(lab);
+    for(const R of CG){const b=document.createElement('button'),on=R.inst===i;b.className='chip'+(on?' on':'');b.textContent=R.m.choiceLabel||R.m.name;b.title=R.m.name;b.setAttribute('aria-pressed',String(on));
+      b.addEventListener('click',()=>{modelChoice(cg,R.m.id,true);arrSelect(R.inst);});cr.appendChild(b);}}
   // a model with configurations (manifest "variants", e.g. the sectional's 4 and 5 pieces): one chip each, the current one lit
   const vr=$('arrVar'),V=i&&i.isModel&&i.model.m.variants;vr.hidden=!V;if(V&&vr.dataset.for!==i.key+'|'+i.variant){vr.dataset.for=i.key+'|'+i.variant;vr.textContent='';
     const lab=document.createElement('span');lab.className='arr-var-lab';lab.textContent='Configuration';vr.appendChild(lab);

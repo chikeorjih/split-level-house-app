@@ -54,11 +54,11 @@ function buildTerrain(){
   return g;
 }
 function buildSiteHard(){
-  // foundations below every exterior wall of the original house (grade drops away at the rear)
-  const fd=(x0,x1,z0,z1,y1)=>box('X','brick',x0,x1,-18.5,y1,z0,z1);
+  // foundations below every exterior wall of the original house (grade drops away at the rear): concrete, painted like the exposed foundation walls
+  const fd=(x0,x1,z0,z1,y1)=>box('X','stone',x0,x1,-18.5,y1,z0,z1);
   fd(-0.3,18.8,-0.3,0.3,-14.5);fd(-0.3,0.3,0,31.6,-14.5);fd(-0.3,18.8,31.3,31.9,-14.5);fd(18.2,18.8,31.6,31.9,-14.5);
   fd(14.2,44.9,-0.3,0.3,-14.5);fd(44.3,44.9,0,9.5,-14.5);fd(35.6,44.9,8.9,9.5,-14.5);fd(35.6,36.2,9.2,31.9,-14.5);fd(18.5,36.2,31.3,31.9,-14.5);
-  box('X','brick',35.6,54.4,-4,-1,31.3,31.9);box('X','brick',53.8,54.4,-17,-1,10.3,31.9);
+  box('X','stone',35.6,54.4,-4,-1,31.3,31.9);box('X','stone',53.8,54.4,-17,-1,10.3,31.9);
   // the earth under the garage slab (the terrain stops at the house footprint), so with the garage hidden the cutaway shows ground, not the block's underside
   {const g=new THREE.BufferGeometry(),x0=35.6,x1=54.1,z0=10.6,z1=31.6,y=-1.42;g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y,z0, x0,y,z1, x1,y,z1, x0,y,z0, x1,y,z1, x1,y,z0],3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute([x0,z0, x0,z1, x1,z1, x0,z0, x1,z1, x1,z0],2));g.computeVertexNormals();addGeo('site','soilTop',g);g.dispose();}

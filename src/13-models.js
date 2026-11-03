@@ -29,7 +29,7 @@ async function loadModels(){
     for(const m of on){if(typeof LD!=='undefined')LD.stage('models',(++mi)+' of '+on.length,(mi-1)/on.length);
       const url=(window.__MODEL_FILES&&window.__MODEL_FILES[m.file])||('assets/models/'+m.file);
       try{const g=await new Promise((res,rej)=>L.load(url,res,undefined,rej));placeModel(m,g.scene);}catch(e){console.warn('model '+m.id+' failed to load',e);}}
-    if(MODELS.length){retarget(true);updateSectionDisplay();variantsLoad();arrLoad();shadowDirty=true;dirty=true;schedulePrewarm();}}
+    if(MODELS.length){retarget(true);updateSectionDisplay();variantsLoad();choicesLoad();arrLoad();shadowDirty=true;dirty=true;schedulePrewarm();}}
   finally{MODELS_READY=true;}}
 // ---------- corduroy (manifest "fabric": "corduroy") ----------
 // Procedural wales, drawn in the model's own space so a model without texture coordinates can have them. The wales follow the way the
@@ -64,7 +64,7 @@ function placeModel(m,root){const o=m.orient||{},D=Math.PI/180,pl=m.place||{};
   // the T() piece it replaces: the nearest piece with that name; it also supplies any position, level or turn the manifest leaves out
   // (replaces may also be a list, for one model standing in for several pieces: the first supplies its place, every one is hidden)
   const repNames=[].concat(m.replaces||[]),repName=repNames[0];
-  let rep=null;if(repName){const near=new THREE.Vector3(pl.x||0,0,pl.z||0),c=INSTS.filter(i=>{const e=REG.get(i.okey)||{};return i.group&&!i.hiddenByModel&&(e.label===repName||e.id===repName);});
+  let rep=null;if(repName){const near=new THREE.Vector3(pl.x||0,0,pl.z||0),c=INSTS.filter(i=>{const e=REG.get(i.okey)||{};return i.group&&(!i.hiddenByModel||m.choice)&&!i.isModel&&(e.label===repName||e.id===repName);});
     rep=c.sort((a,b)=>(pl.x===undefined?0:a.group.position.distanceToSquared(near)-b.group.position.distanceToSquared(near)))[0]||null;
     if(!rep)console.warn('model '+m.id+': no furniture piece named "'+repName+'"');else if(REG.get(rep.okey).id===repName)console.warn('model '+m.id+': replaces uses Debug ID '+repName+', which can change when code is edited; give that T() piece a name instead');}
   const rb=rep?new THREE.Box3().setFromObject(rep.group):null,lv=pl.lv||(rep&&/^[1-4]$/.test(tagBase(rep.tag))?+tagBase(rep.tag):3);
@@ -86,7 +86,7 @@ function placeModel(m,root){const o=m.orient||{},D=Math.PI/180,pl=m.place||{};
     c.castShadow=c.receiveShadow=true;c.userData.tag=tag;c.userData.model=m.id;
     c.material=Array.isArray(c.material)?c.material.map(fix):fix(c.material);c.userData.baseMat=c.material;});
   const hide=r=>{r.group.visible=false;r.hiddenByModel=true;for(const q of r.cols){const i=COLS.indexOf(q.c);if(i>=0)COLS.splice(i,1);}};if(rep)hide(rep);
-  for(const nm of repNames.slice(1)){const c=INSTS.filter(i=>{const e=REG.get(i.okey)||{};return i.group&&!i.hiddenByModel&&e.label===nm;});if(!c.length)console.warn('model '+m.id+': no furniture piece named "'+nm+'"');c.forEach(r=>{hide(r);if(rb)rb.union(new THREE.Box3().setFromObject(r.group));});}   // (the report compares the model with all of them together)
+  for(const nm of repNames.slice(1)){const c=INSTS.filter(i=>{const e=REG.get(i.okey)||{};return i.group&&(!i.hiddenByModel||m.choice)&&!i.isModel&&e.label===nm;});if(!c.length)console.warn('model '+m.id+': no furniture piece named "'+nm+'"');c.forEach(r=>{hide(r);if(rb)rb.union(new THREE.Box3().setFromObject(r.group));});}   // (the report compares the model with all of them together)
   addTag(tag,outer);outer.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(outer);
   const R={m,outer,raw,sc,box,rep,repBox:rb,lv,tag,ry};MODELS.push(R);
   // an Arrange piece: the model's group already pivots on its footprint centre at floor level; its base turn stays in rybase
@@ -131,7 +131,7 @@ function modelReport(){const r2=v=>Math.round(v*100)/100,ro=o=>{const q={};for(c
       if(ov(f.x0,f.x1,g.x0,g.x1)>.05&&ov(f.z0,f.z1,g.z0,g.z1)>.05)issues.push(`blocks the swing of a door at ${d.ax==='x'?'x':'z'} ${r2(d.oa0)} to ${r2(d.oa1)}`);}
     // other furniture and models (ignores rugs and anything barely overlapping)
     const others=[...INSTS.filter(i=>i.group&&!i.hiddenByModel&&!i.isModel).map(i=>({n:(REG.get(i.okey)||{}).label||'furniture',b:new THREE.Box3().setFromObject(i.group)})),
-      ...MODELS.filter(q=>q!==R).map(q=>({n:'model '+q.m.id,b:q.box}))];
+      ...MODELS.filter(q=>q!==R&&!q.inst.hiddenByChoice&&!(R.m.choice&&q.m.choice===R.m.choice)).map(q=>({n:'model '+q.m.id,b:q.box}))];
     // (a box overlap is confirmed against the model's own surface, so a piece standing in the notch of an L-shaped sectional is not counted)
     const pts=R.pts||(R.pts=(()=>{const a=[],v=new THREE.Vector3();R.outer.updateMatrixWorld(true);R.outer.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;
       for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);a.push(v.x,v.y,v.z);}});return a;})());
@@ -174,5 +174,30 @@ function modelVariant(inst,name,save){const R=inst.model,V=R.m.variants;if(!V)re
     for(const k of H.inst.cols){const i=COLS.indexOf(k.c);if(off&&i>=0)COLS.splice(i,1);else if(!off&&i<0)COLS.push(k.c);}}
   if(typeof ARR!=='undefined'&&ARR.ring&&ARR.sel===inst){scene.remove(ARR.ring);ARR.ring=null;}
   applyInst(inst,false);if(save)try{const o=JSON.parse(localStorage.getItem(VAR_KEY)||'{}');o[R.m.id]=v.name;localStorage.setItem(VAR_KEY,JSON.stringify(o));}catch(e){}}
+// ---------- alternatives (manifest "choice"): models that stand in the same place (the family room's Drift or Jonathan sectional) ----------
+// Models sharing a "choice" name replace the same pieces (a model with "with" naming one of them comes and goes with it); one shows at a time (the first in the manifest unless the viewer picked another,
+// kept in localStorage), switched by Arrange mode's Model chips ("choiceLabel"). A hidden one drops its collision and lifts its variant's hides.
+// "hidePieces": T() piece names hidden (with their collisions) while that model is shown (the Jonathan comes with an ottoman, so the coffee
+// table goes).
+const CHOICE_KEY='house-model-choices-v1';
+function modelChoice(group,id,save){const G=MODELS.filter(R=>R.m.choice===group);if(!G.length)return;const pick=G.find(R=>R.m.id===id)||G[0];
+  for(const R of G){const on=R===pick,inst=R.inst;R.outer.visible=on;inst.hiddenByChoice=!on;
+    for(const k of inst.cols){const i=COLS.indexOf(k.c);if(!on&&i>=0)COLS.splice(i,1);else if(on&&i<0)COLS.push(k.c);}
+    if(!on&&R.m.variants)for(const hid of new Set([].concat(...R.m.variants.map(q=>q.hide||[])))){const H=MODELS.find(q=>q.m.id===hid);if(!H)continue;
+      H.outer.visible=true;H.inst.hiddenByVariant=false;for(const k of H.inst.cols)if(COLS.indexOf(k.c)<0)COLS.push(k.c);}}
+  // companions (manifest "with": a model id in this group, e.g. the Jonathan's ottoman): a separate movable model shown only with that one
+  for(const C of MODELS)if(C.m.with&&G.some(R=>R.m.id===C.m.with)){const on=C.m.with===pick.m.id;C.outer.visible=on;C.inst.hiddenByChoice=!on;
+    for(const k of C.inst.cols){const i=COLS.indexOf(k.c);if(!on&&i>=0)COLS.splice(i,1);else if(on&&i<0)COLS.push(k.c);}}
+  if(pick.m.variants)modelVariant(pick.inst,pick.inst.variant||pick.m.variants[0].name,false);
+  // "hideModels": other model ids hidden while that model is shown (the Carol House's short leg covers the plant at the window end)
+  for(const hid of new Set([].concat(...G.map(R=>R.m.hideModels||[])))){const H=MODELS.find(q=>q.m.id===hid);if(!H)continue;const on=!(pick.m.hideModels||[]).includes(hid)&&!H.inst.hiddenByVariant;
+    H.outer.visible=on;H.inst.hiddenByChoice=!on;for(const k of H.inst.cols){const i=COLS.indexOf(k.c);if(!on&&i>=0)COLS.splice(i,1);else if(on&&i<0)COLS.push(k.c);}}
+  const off=new Set(pick.m.hidePieces||[]);
+  for(const nm of new Set([].concat(...G.map(R=>R.m.hidePieces||[]))))for(const i of INSTS){if(i.isModel||i.hiddenByModel||(REG.get(i.okey)||{}).label!==nm)continue;const h=off.has(nm);
+    i.group.visible=!h;i.hiddenByChoice=h;for(const k of i.cols){const j=COLS.indexOf(k.c);if(h&&j>=0)COLS.splice(j,1);else if(!h&&j<0)COLS.push(k.c);}}
+  if(typeof ARR!=='undefined'&&ARR.sel&&ARR.sel.hiddenByChoice)arrSelect(pick.inst);
+  shadowDirty=true;dirty=true;if(save)try{const o=JSON.parse(localStorage.getItem(CHOICE_KEY)||'{}');o[group]=pick.m.id;localStorage.setItem(CHOICE_KEY,JSON.stringify(o));}catch(e){}}
+function choicesLoad(){let o={};try{o=JSON.parse(localStorage.getItem(CHOICE_KEY)||'{}')||{};}catch(e){}
+  for(const g of new Set(MODELS.map(R=>R.m.choice).filter(Boolean)))modelChoice(g,o[g],false);}
 function variantsLoad(){let o={};try{o=JSON.parse(localStorage.getItem(VAR_KEY)||'{}')||{};}catch(e){}
   for(const R of MODELS){const V=R.m.variants;if(!V)continue;const name=o[R.m.id]||R.m.variant||V[0].name;if(name!==V[0].name)modelVariant(R.inst,name,false);else R.inst.variant=V[0].name;}}

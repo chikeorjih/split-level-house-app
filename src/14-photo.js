@@ -39,7 +39,7 @@ function photoNotes(fc){const P=PRESETS[LOOK.preset],furn=photoFurniture(fc);
 // the capture itself; resolves to the PNG blob (or null if it could not run)
 async function photoCapture(){if(PHOTO.busy||ST.view!=='walk')return null;
   const el=$('todBusy'),txt=$('busyText'),say=t=>{txt.textContent=t;};BUSY_N++;el.hidden=false;
-  const q0=LOOK.quality,pr0=renderer.getPixelRatio(),save={ca:ULTRA.ca,vig:ULTRA.vig};let url=null;
+  const q0=LOOK.quality,pr0=renderer.getPixelRatio();let url=null;
   try{if(typeof ARR!=='undefined'&&ARR.sel)arrSelect(null);
     if(q0!=='ultra'){say('Switching to Ultra…');setQuality('ultra');await photoRaf();}
     if(LOOK.quality!=='ultra')throw new Error('Ultra is not available on this device');
@@ -48,14 +48,14 @@ async function photoCapture(){if(PHOTO.busy||ST.view!=='walk')return null;
     for(;;){await photoRaf();const want=!PRESETS[LOOK.preset].lamps&&true&&!!PIPE.enc;
       if(!want||GI.atlas[giKey()]||performance.now()-t0>90000)break;
       say(GI.job?'Lighting the rooms, '+Math.round((GI.job.pass+GI.job.i/GI.probes.length)/ULTRA.giPasses*100)+'%':'Lighting the rooms…');}
-    // the photo: its own camera, render size and a full Ultra accumulation, with the lens effects off
+    // the photo: its own camera, render size and a full Ultra accumulation
     const {cam,fc}=photoCamera();PHOTO.notes=photoNotes(fc);
-    PHOTO.busy=true;ULTRA.ca=0;ULTRA.vig=0;renderer.setPixelRatio(1);renderer.setSize(PHOTO.W,PHOTO.H,false);setupPipe(PHOTO.W,PHOTO.H);
+    PHOTO.busy=true;renderer.setPixelRatio(1);renderer.setSize(PHOTO.W,PHOTO.H,false);setupPipe(PHOTO.W,PHOTO.H);
     LOOK.lastMove=0;LAMP_SIG='';updateLampPool(cam.position);PIPE.n=0;
     while(PIPE.n<PIPE.max){renderHigh(cam);if(PIPE.n<PIPE.max){if(PIPE.n%4===0){say('Rendering the photo, '+Math.round(PIPE.n/PIPE.max*100)+'%');await photoRaf();}}}
     url=renderer.domElement.toDataURL('image/png');}
   catch(e){console.warn('photo',e);say('');alert('The photo could not be made: '+e.message);}
-  finally{ULTRA.ca=save.ca;ULTRA.vig=save.vig;renderer.setPixelRatio(pr0);PHOTO.busy=false;setQuality(q0);LAMP_SIG='';dirty=true;txt.textContent='';
+  finally{renderer.setPixelRatio(pr0);PHOTO.busy=false;setQuality(q0);LAMP_SIG='';dirty=true;txt.textContent='';
     if(--BUSY_N<=0){BUSY_N=0;el.hidden=true;}}
   if(!url)return null;
   const blob=await (await fetch(url)).blob();if(PHOTO.url)URL.revokeObjectURL(PHOTO.url);PHOTO.blob=blob;PHOTO.url=URL.createObjectURL(blob);

@@ -48,7 +48,7 @@ function ptrLoad(){if(PTRACE.loading)return PTRACE.loading;
 // geometry (what is shown: a rebuild), furniture moves (Arrange: the copies' transforms are updated), light (preset, sun, lamps: the
 // lights and sky are swapped)
 function ptrSigGeo(){const f=[];for(const t in FCUR)f.push(t+(FCUR[t]>=.5?1:0));
-  return [phKey(),ST.view,ST.cutL,ST.trees,ST.surround,!!(SHADOW_PROXY&&SHADOW_PROXY.userData.on),f.join(''),MODELS_READY?1:0,INSTS.map(i=>(i.variant||'')+(i.hiddenByVariant?'h':'')).join('')].join('|');}   // (a model's configuration changes its mesh: a rebuild)
+  return [phKey(),HOUSE.ext,ST.view,ST.cutL,ST.trees,ST.surround,!!(SHADOW_PROXY&&SHADOW_PROXY.userData.on),f.join(''),MODELS_READY?1:0,INSTS.map(i=>(i.variant||'')+(i.hiddenByVariant?'h':'')+(i.hiddenByChoice?'c':'')).join('')].join('|');}   // (a model's configuration changes its mesh: a rebuild)
 const ptrSigXf=()=>INSTS.map(i=>(i.dx||0).toFixed(3)+','+(i.dz||0).toFixed(3)+','+(i.ry||0).toFixed(4)).join(';');
 function ptrSigLight(){const P=PRESETS[LOOK.preset];return [LOOK.preset,LOOK.sunTurn||0,LOOK.studio?1:0,P.lamps?1:(lampsDim()?.5:walkDay()?.25:0),ULTRA.overhead||1].join('|');}
 // ---------- materials ----------
@@ -116,7 +116,7 @@ function ptrBuild(sig){const t0=performance.now(),S=new THREE.Scene(),src=[];sce
       // the shadow proxy (the cutaway's ceilings and roofs) only where it is wholly above the cut, so the camera never sees it
       if(o.userData.shadowOnly){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(_ptrBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).min.y>=CLIP_TOP.constant-.05)add(o,PTRACE.proxyMat);}
       else{const m=o.material;if(Array.isArray(m)){const a=m.map(x=>ptrMat(x,o.geometry));if(a.every(Boolean))add(o,a);}
-        else if(!m.isShaderMaterial&&!(m.transparent&&m.opacity<.5&&!(m.userData.base===MAT.glass||m===MAT.glass))){const p=ptrMat(m,o.geometry);if(p)add(o,p);}}}
+        else if(m.visible!==false&&!m.isShaderMaterial&&!(m.transparent&&m.opacity<.5&&!(m.userData.base===MAT.glass||m===MAT.glass))){const p=ptrMat(m,o.geometry);if(p)add(o,p);}}}
     for(const c of o.children)walk(c);};
   walk(scene);ptrLights(S);const sky=ptrSky();S.environment=sky;S.background=sky;S.environmentIntensity=PTRACE_ENVK;S.backgroundIntensity=1;
   const todo=[...new Set(S.children.filter(o=>o.isMesh&&!o.geometry.boundsTree).map(o=>o.geometry))];

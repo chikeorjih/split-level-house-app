@@ -42,6 +42,76 @@ function clubChair(p){const m='leather';p.r(m,0,.3,.1,2.5,.9,2.6,.2);p.r(m,0,1.1
   for(const [x,z] of [[-1,-1],[1,-1],[-1,1.1],[1,1.1]])p.c('walnutDark',x,0,z,.06,.05,.3,8);p.col(0,0,2.6,2.7,0,3);}
 function loungeChair(p,m){p.r(m,0,.35,.05,2.4,.85,2.5,.18);p.r(m,0,1.15,.25,1.8,.4,1.9,.16);p.r(m,0,.35,-1.0,2.4,2.4,.45,.18);
   for(const s of [-1,1])p.r(m,s*1.0,.35,.05,.4,1.6,2.5,.15);for(const [x,z] of [[-1,-1],[1,-1],[-1,1.1],[1,1.1]])p.c('oakFurn',x,0,z,.07,.05,.35,8);p.col(0,0,2.4,2.5,0,2.8);}
+// Eames-style lounge chair (32.75" x 32.5" x 33.5") and ottoman: walnut plywood shells, black leather cushions in pleated segments, black
+// aluminium arms and five-star swivel base; the seat tips up at the front and the back and headrest recline 30 deg
+function eamesBase(p,z,r){p.c('blackMetal',0,.1,z,.08,.1,.62,16);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,s=Math.sin(a),c=Math.cos(a);
+    p.g('blackMetal',roundedGeo(.13,.07,r,.03),s*r/2,.14,z+c*r/2,0,a);p.g('steel',roundedGeo(.06,.02,r-.1,.008),s*r/2,.18,z+c*r/2,0,a);p.c('black',s*(r-.05),0,z+c*(r-.05),.045,.05,.11,10);}}
+function eamesLounge(p){const W='walnutGrainV',L='leatherBlack',ts=.1,t=.52,hz=-.75,hy=1.05,D=[-Math.sin(t),Math.cos(t)],N=[Math.cos(t),Math.sin(t)];
+  eamesBase(p,-.1,1.1);
+  const sd=[Math.cos(ts),Math.sin(ts)];p.g(W,roundedGeo(2.3,.07,1.85,.03),0,.86,.12,-ts);for(const k of [-1,0,1])p.g(L,roundedGeo(2.12,.3,.66,.13),0,1.08+k*.62*sd[1],.12+k*.62*sd[0],-ts);
+  const on=(s,o)=>[hz+s*D[0]+o*N[0],hy+s*D[1]+o*N[1]];
+  {const [z,y]=on(.62,-.03);p.g(W,roundedGeo(2.3,1.2,.07,.03),0,y,z,-t);} {const [z,y]=on(1.6,-.03);p.g(W,roundedGeo(2.05,.72,.07,.03),0,y,z,-t);}
+  for(const [s,h,w] of [[.34,.56,2.14],[.92,.56,2.14],[1.6,.66,1.95]]){const [z,y]=on(s,.15);p.g(L,roundedGeo(w,h,.28,.12),0,y,z,-t);}
+  {const [z,y]=on(1.24,-.09);p.g('blackMetal',roundedGeo(.5,.5,.05,.02),0,y,z,-t);}   // the aluminium spine joining back and headrest
+  for(const s of [-1,1]){p.g('blackMetal',roundedGeo(.04,.42,.22,.02),s*1.15,1.2,-.55);p.g('blackMetal',roundedGeo(.04,.08,.9,.02),s*1.15,1.37,-.2);p.g(L,roundedGeo(.3,.16,1.0,.07),s*1.13,1.49,-.12);}
+  p.col(0,-.37,2.7,2.8,0,2.8);}
+function eamesOttoman(p){eamesBase(p,0,.85);p.g('walnutGrainV',roundedGeo(2.1,.07,1.7,.03),0,.82,0);for(const k of [-1,1])p.g('leatherBlack',roundedGeo(2.0,.3,.82,.12),0,1.02,k*.42);p.col(0,0,2.15,1.75,0,1.25);}
+// floor-to-ceiling walnut bookcase of four bays and seven shelves, filled with books (deterministic, a few stacks and vases); its back on
+// local z 0, facing local -z. w x h x d in feet
+function bookWall(p,w,h,d){const G='walnutMid',V='walnutMidV',wb=(m,x,y,z,bw,bh,bd)=>p.g(m,boxFt(bw,bh,bd),x,y+bh/2,z),st=.07,bays=4,bw=(w-st*(bays+1))/bays;
+  let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  wb(G,0,0,-.03,w,h,.06);wb('black',0,0,-d+.12,w,.33,.04);wb(G,0,.33,-d/2,w,.09,d-.06);wb(G,0,h-.5,-d/2-.02,w,.5,d-.02);
+  for(let i=0;i<=bays;i++)wb(V,-w/2+st/2+i*(st+bw),0,-d/2,st,h,d);
+  const y0=.42,pitch=(h-.5-y0)/7,books=[0,1,2,3,4,5,6,7,8,9,0,1,2,5,4,9,3];
+  for(let i=0;i<bays;i++){const xa=-w/2+st+i*(st+bw);
+    for(let k=0;k<7;k++){const yb=y0+k*pitch,cl=pitch-.09;if(k<6)wb(G,xa+bw/2,yb+cl,-d/2-.01,bw,.09,d-.08);
+      let x=xa+.04;const xe=xa+bw-.04,dec=rn()<.55?(rn()<.5?'L':'R'):'',decW=.55;if(dec==='L')x+=decW;
+      const end=dec==='R'?xe-decW:xe;
+      while(x<end-.07){const r=rn();
+        if(r<.06&&end-x>.95){const n=2+Math.floor(rn()*3);let y=yb;for(let j=0;j<n;j++){const bh=.1+rn()*.06,bd=.55+rn()*.15,bl=.72+rn()*.2;p.b('bookS'+books[Math.floor(rn()*books.length)],x+.48,y,-d+.1+bd/2,bl,bh,bd);y+=bh;}
+          if(rn()<.6)p.s('brass',x+.5,y+.12,-d+.45,.12);x+=1.0;continue;}
+        const bt=.06+rn()*.11,bh=Math.min(cl-.05,cl*(.6+rn()*.34)),bd=.48+rn()*.24;p.b('bookS'+books[Math.floor(rn()*books.length)],x+bt/2,yb,-d+.09+rn()*.03+bd/2,bt,bh,bd);x+=bt+(rn()<.15?.01:0);}
+      if(dec){const cx=dec==='L'?xa+.04+decW/2:xe-decW/2,kk=Math.floor(rn()*3),m=['ceramicWhite','ceramicBlack','oakLight'][kk];
+        if(kk===2){p.b('bookS4',cx,yb,-d+.45,.5,.06,.6);p.c('ceramicWhite',cx,yb+.06,-d+.45,.12,.1,.26,14);for(let j=0;j<5;j++)p.s('plantGreen',cx+.1*Math.cos(j*1.3),yb+.42+.05*(j%2),-d+.45+.1*Math.sin(j*1.3),.09);}
+        else p.g(m,lathe([[0,0],[.12,0],[.18,.12],[.17,.32],[.08,.5],[.07,.62],[0,.62]].map(([a,b])=>[a,b*Math.min(1,cl/.7)])),cx,yb,-d+.45);}}}
+  p.col(0,-d/2,w,d,0,h);}
+// a wet bar (as the owner's photo): walnut base with drawers and a 24" wine fridge, veined quartz top, green stacked tile, three floating
+// walnut shelves with LED strips and glassware, and a tall walnut cabinet with brass pulls. Built from local x 0 (left) to w, back at z 0
+function wetBar(p,w,h){const G='walnutMid',V='walnutMidV',wb=(m,x,y,z,bw,bh,bd)=>p.g(m,boxFt(bw,bh,bd),x,y+bh/2,z),cw=w-2.1,ct=2.92,Gl='glassware',L=lathe,hc=(m,x,y,z,r,len,seg,rx,rz)=>p.c(m,x,y-len/2,z,r,r,len,seg,rx,rz);
+  const pull=(x,y,len,vert)=>{if(vert){p.c('brass',x,y,-1.29,.03,.03,len,10);for(const s of [.1,len-.1])hc('brass',x,y+s,-1.25,.018,.09,8,Math.PI/2);}
+    else{hc('brass',x,y,-1.29,.03,len,10,0,Math.PI/2);for(const s of [-1,1])hc('brass',x+s*(len/2-.1),y,-1.25,.018,.09,8,Math.PI/2);}};
+  // base run: toe kick, carcass, three drawers, the wine fridge, the quartz top
+  wb('black',cw/2,0,-.6,cw,.33,.9);wb('black',1.21,.33,-.6,2.42,ct-.33,1.1);wb(V,.035,.33,-.6,.07,ct-.33,1.2);
+  for(const [a,b] of [[.36,1.25],[1.29,2.15],[2.19,ct-.03]]){wb(V,1.24,a,-1.17,2.3,b-a,.06);pull(1.24,b-.2,.8,false);}
+  {const fx=2.42,fw=cw-fx-.02,fc=fx+fw/2;wb('black',fc,.36,-.08,fw,ct-.39,.08);for(const x of [fx+.04,fx+fw-.04])wb('black',x,.36,-.6,.08,ct-.39,1.12);wb('black',fc,.36,-.6,fw,.14,1.12);wb('black',fc,ct-.2,-.6,fw,.17,1.12);
+    p.b('wineGlass',fc,.5,-1.185,fw-.3,ct-.75,.02);for(const [x,bw] of [[fx+.08,.16],[fx+fw-.08,.16]])p.b('steel',x,.36,-1.19,bw,ct-.42,.04);
+    p.b('steel',fc,.36,-1.19,fw,.14,.04);p.b('steel',fc,ct-.2,-1.19,fw,.17,.04);p.b('ledStrip',fc,ct-.33,-.9,fw-.3,.02,.4);
+    for(let r=0;r<5;r++){const y=.55+r*.42;p.b('oakLight',fc,y,-.6,fw-.25,.03,.9);
+      for(let i=0;i<5;i++){const x=fx+.3+i*(fw-.6)/4,z=-.55;hc('blackGlass',x,y+.15,z,.12,.55,12,Math.PI/2);hc('blackGlass',x,y+.15,z-.37,.05,.2,10,Math.PI/2);
+        hc(['brass','bookS0','black','bookS4'][(r+i)%4],x,y+.15,z-.51,.052,.08,10,Math.PI/2);}}
+    p.c('steel',fx+fw-.2,.75,-1.31,.03,.03,1.6,10);for(const s of [.1,1.5])hc('steel',fx+fw-.2,.75+s,-1.26,.018,.09,8,Math.PI/2);}
+  wb('quartzVein',cw/2,ct,-.65,cw,.1,1.3);
+  // green tile backsplash to the middle shelf, brass outlets, three floating shelves with LED strips
+  wb('barGreenTile',cw/2,ct+.1,-.02,cw,5.85-ct-.1,.04);for(const x of [.6,3.5]){p.b('brass',x,3.4,-.05,.23,.38,.02);for(const y of [3.47,3.62])p.b('black',x,y,-.06,.12,.08,.01);}
+  for(const y of [4.55,5.85,7.15]){wb(G,cw/2,y,-.46,cw,.17,.92);p.b('ledStrip',cw/2,y-.012,-.78,cw-.3,.012,.04);}
+  {const t=4.72,t2=6.02,t3=7.32;
+    let y=t;for(const [m,bh] of [['bookS5',.12],['bookS7',.1],['bookS3',.11],['bookS4',.09]]){p.b(m,.65,y,-.45,.95,bh,.65);y+=bh;}
+    p.c('ceramicWhite',.6,y,-.45,.14,.11,.28,14);for(let j=0;j<6;j++)p.s('plantGreen',.6+.13*Math.cos(j*1.1),y+.36+.05*(j%3),-.45+.11*Math.sin(j*1.1),.08);
+    const tum=[[0,0],[.1,0],[.11,.33],[.1,.33],[.09,.025],[0,.025]];for(let i=0;i<6;i++)p.g(Gl,L(tum),1.65+(i%3)*.24,t,-.3-Math.floor(i/3)*.25);
+    for(const [x,r,hh] of [[2.75,.24,.66],[3.4,.22,.56]]){p.c('ceramicWhite',x,t,-.42,r,r,hh,20);p.c('ceramicWhite',x,t+hh,-.42,r+.01,r+.01,.06,20);p.s('ceramicWhite',x,t+hh+.08,-.42,.04);}
+    p.g('ceramicWhite',L([[0,0],[.08,0],[.13,.15],[.08,.32],[.03,.4],[0,.4]]),3.95,t,-.4);
+    for(let i=0;i<4;i++){const x=.35+i*.45;p.c('ceramicWhite',x,t2,-.4,.26,.24,.03,20);p.c('ceramicWhite',x,t2+.03,-.4,.15,.12,.26,16);p.c('ceramicWhite',x,t2+.29,-.4,.26,.24,.03,20);p.c('ceramicWhite',x,t2+.32,-.4,.15,.12,.26,16);}
+    const wine=[[0,0],[.1,0],[.1,.01],[.012,.02],[.01,.25],[.06,.3],[.1,.4],[.095,.52],[.09,.52],[.092,.4],[.055,.31],[0,.29]];for(let i=0;i<8;i++)p.g(Gl,L(wine),2.3+(i%4)*.48,t2,-.25-Math.floor(i/4)*.3);
+    const coupe=[[0,0],[.1,0],[.1,.01],[.012,.02],[.01,.32],[.06,.34],[.15,.4],[.16,.46],[.15,.46],[.055,.36],[0,.35]];for(let i=0;i<10;i++)p.g(Gl,L(coupe),.3+(i%5)*.4,t3,-.25-Math.floor(i/5)*.35);
+    for(let i=0;i<4;i++)p.c('ceramicWhite',2.6+i*.4,t3,-.4,.11,.1,.38,16);
+    // on the counter: two wine bottles, an amber pitcher, a sugar canister
+    const bottle=[[0,0],[.12,0],[.125,.02],[.125,.6],[.1,.7],[.045,.78],[.04,.95],[.046,.97],[.046,1],[0,1]];p.g('bottleGreen',L(bottle),.5,ct+.1,-.55);p.g('blackGlass',L(bottle),.78,ct+.1,-.42);
+    p.g('bottleAmber',L([[0,0],[.12,0],[.14,.18],[.1,.35],[.08,.42],[0,.42]]),3.0,ct+.1,-.45);p.c('ceramicWhite',3.6,ct+.1,-.5,.25,.25,.55,20);p.c('ceramicWhite',3.6,ct+.65,-.5,.26,.26,.05,20);}
+  // tall cabinet: a drawer, a tall door and an upper door in walnut on a black reveal, brass pulls
+  {const x0=cw,cx=cw+1.05;wb('black',cx,0,-.5,2.1,.33,1.0);wb(V,cx,.33,-.57,2.1,h-.33,1.14);
+    for(const [a,b] of [[.36,1.6],[1.64,5.6],[5.64,h]]){wb(V,cx,a,-1.17,2.06,b-a-.02,.06);}
+    pull(cx,1.25,.8,false);pull(x0+.2,2.6,1.6,true);pull(x0+.2,6.0,.9,true);}
+  p.col(w/2,-.6,w,1.2,0,h);}
 function hostChair(p){p.r('linen',0,1.4,0,1.85,.45,1.9,.12);p.r('linen',0,1.4,-.85,1.85,2.6,.32,.14);p.r('linen',0,3.75,-.78,1.95,.35,.55,.16);
   for(const [x,z] of [[-.75,-.8],[.75,-.8],[-.75,.75],[.75,.75]])p.c('walnutDark',x,0,z,.06,.05,1.42,8);}
 function bistroChair(p){const k='black';p.c(k,0,1.45,0,.72,.72,.08,20);
@@ -212,13 +282,17 @@ function flushDrum(tag,x,z,yc,r){LAMPS.push({v:new THREE.Vector3(x,yc-1,z),k:'ce
 // and a frosted dome underneath that lights the room
 function ceilingFan(tag,x,z,yc){LAMPS.push({v:new THREE.Vector3(x,yc-1.3,z),k:'ceiling'});const p=P(tag,x,0,z,0);
   p.c('bronze',0,yc-.12,0,.32,.36,.12,24);p.c('bronze',0,yc-.3,0,.18,.26,.18,20);p.c('bronze',0,yc-.62,0,.56,.5,.32,32);p.c('bronze',0,yc-.68,0,.5,.5,.06,32);
-  p.g('shade',new THREE.SphereGeometry(.46,24,10,0,Math.PI*2,Math.PI/2,Math.PI/2),0,yc-.68,0,0,0,0,[1,.42,1]);
+  p.g('shadeCeil',new THREE.SphereGeometry(.46,24,10,0,Math.PI*2,Math.PI/2,Math.PI/2),0,yc-.68,0,0,0,0,[1,.42,1]);
   const sh=new THREE.Shape(),L=1.75,pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push([t*L,.13+.15*Math.sin(Math.PI*Math.min(1,t*1.05))+.03*t]);}
   sh.moveTo(0,-.13);for(const [a,w] of pts)sh.lineTo(a,-w*.9);for(let i=pts.length-1;i>=0;i--)sh.lineTo(pts[i][0],pts[i][1]);sh.closePath();
   const blade=new THREE.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:false});blade.rotateX(-Math.PI/2+.21);
   for(let k=0;k<4;k++){const a=k*Math.PI/2+.3,ca=Math.cos(a),sa=Math.sin(a);
     p.g('bronze',new THREE.BoxGeometry(.5,.05,.16),ca*.62,yc-.5,-sa*.62,0,a,0);
     p.g('fanBlade',blade,ca*.42,yc-.5,-sa*.42,0,a,0);}}
+// 6" recessed can (family room, four-seasons room): a white trim ring flush with the ceiling at yc and a glowing lens, tilted (radians about
+// x) to a sloped ceiling; its light hangs 1.6 ft down, so the ceiling round it doesn't take a hot spot
+function canLight(tag,x,z,yc,tilt){const t=tilt||0;LAMPS.push({v:new THREE.Vector3(x,yc-1.6,z),k:'ceiling',i:.75});const p=P(tag,x,0,z,0);
+  p.g('ceramicWhite',new THREE.CylinderGeometry(.34,.34,.03,28),0,yc-.015,0,t);p.g('shadeCeil',new THREE.CylinderGeometry(.25,.25,.03,24),0,yc-.025,0,t);}
 function schoolhouse(tag,x,z,yc){LAMPS.push({v:new THREE.Vector3(x,yc-1,z),k:'ceiling'});const p=P(tag,x,0,z,0);p.c('brass',0,yc-.15,0,.25,.25,.15,16);p.g('frost',new THREE.SphereGeometry(.42,18,12,0,Math.PI*2,0,Math.PI*.62),0,yc-.55,0,Math.PI,0,0);}
 // ----- decor -----
 function art(tag,x,y,z,ry,w,h,mat,frame){const p=P(tag,x,y,z,ry);p.b(frame||'gold',0,-h/2,.03,w,h,.08);p.b('mat',0,-h/2+.12,.08,w-.24,h-.24,.02);
@@ -357,12 +431,14 @@ function buildFurniture(){
   // (in beamWood: the Fine Grained Wood photo of the addition's patio posts)
   for(const z of [0.55,4.6,8.9,13.2,17.5])box('C2','beamWood',0.3,14.2,CEIL[2]-.62,CEIL[2],z-.32,z+.32);
   box('C2','beamWood',0.4,1.05,CEIL[2]-.62,CEIL[2],0.3,19.6);box('C2','beamWood',13.5,14.15,CEIL[2]-.62,CEIL[2],0.3,19.6);
+  // recessed cans between the beams, two per bay
+  for(const z of [2.575,6.75,11.05,15.35])for(const x of [4.6,10.2])canLight('C2',x,z,CEIL[2]);
   // ================= EXISTING BEDROOM (level 2; the primary bath in the addition's plan 2) =================
   PH='c1';
-  {const p=T('2',3.95,e2,25.5,Math.PI/2);bed(p,5,6.8,{});}
-  for(const z of [21.75,29.25]){const p=T('2',1.25,e2,z,Math.PI/2);nightstand(p);tableLamp(p,0,2.1,-.1,'black');}
+  {const p=T('2',3.95,e2,26.0,Math.PI/2,'bedroom king bed');bed(p,6.4,6.8,{});}   // (king, 76" x 80"; set half a foot south so the dresser keeps some room)
+  for(const z of [21.65,30.35]){const p=T('2',1.25,e2,z,Math.PI/2);nightstand(p);tableLamp(p,0,2.1,-.1,'black');}
   {const p=T('2',5.6,e2,20.55,0);dresser(p,4.4,1.6,2.9,'oakFurn',{rows:3,cols:2});}
-  art('2',0.62,e2+7.3,25.5,Math.PI/2,2.6,2.0,'artLandscape','gold');
+  art('2',0.62,e2+7.3,26.0,Math.PI/2,2.6,2.0,'artLandscape','gold');
   PH=null;
   // ================= BATH (level 2): vanity, toilet, shower =================
   {const p=T('2',17.55,e2,25.4,-Math.PI/2);p._tag='2';vanity(p,2.6,1.8,{mat:'doorWhite',tap:'steel'});}
@@ -499,10 +575,16 @@ function buildFurniture(){
   ceilingFan('C4',6.25,6.7,CEIL[4]);ceilingFan('C4',6.25,23.85,CEIL[4]);
   // ================= FOUR-SEASONS ROOM, gallery, suite (level 2, new) =================
   PH='a';
-  {const p=T('2',-11.4,e2,5.9,0,'four-seasons rug');p.b('rugLiving',0,0,0,11,.04,8.2);}
-  {const p=T('2',-11.4,e2,9.7,Math.PI,'four-seasons sofa');sofa(p,8.2,3.0,{mat:'fabricGrey',pillows:['pillowBlue','pillowOchre','pillowCream']});}
-  {const p=T('2',-14.3,e2,2.6,.25);loungeChair(p,'fabricCream');} {const p=T('2',-8.5,e2,2.6,-.25);loungeChair(p,'fabricCream');}
-  coffeeTable(T('2',-9.4,e2,4.77,0),4.2,2.2);
+  // recessed cans as in the family room, in two of the bays between the beams, square to the sloped ceiling (its underside, 0.55 under the roof line)
+  for(const z of [3.3,8.5])for(const x of [-17.5,-11.4,-5.3])canLight('C2',x,z,addRoofY(z)-.55,-Math.atan(addRoofY(z+.5)-addRoofY(z-.5)));
+  {const p=T('2',-11.4,e2,3.7,0,'four-seasons rug');p.b('rugLiving',0,0,0,9,.04,7);}
+  {const p=T('2',-18.6,e2,8.6,0,'reading nook rug');p.c('rugTeddy',0,0,0,2.5,2.5,.035,48);}   // a 5' round rug under the recliner and ottoman
+  {const p=T('2',-11.4,e2,7.5,Math.PI,'four-seasons sofa');sofa(p,8.2,3.0,{mat:'fabricGrey',pillows:['pillowBlue','pillowOchre','pillowCream']});}
+  {const p=T('2',-14.3,e2,0.4,.25);loungeChair(p,'fabricCream');} {const p=T('2',-8.5,e2,0.4,-.25);loungeChair(p,'fabricCream');}
+  // along the suite wall (W76, both plans): a floor-to-ceiling walnut bookcase on the west 60% with an Eames-style lounge chair and
+  // ottoman as a reading nook, and a wet bar (wine fridge, no sink) on the rest, up to the gallery
+  {const h=addRoofY(11.5)-.45-e2+.02;bookWall(P('2',-16.3,e2,12.7,0),9.8,h,1.17);wetBar(P('2',-11.4,e2,12.7,0),6.5,h);}
+  {const p=T('2',-19.1,e2,9.3,Math.PI-.35,'reading lounge chair');eamesLounge(p);} {const p=T('2',-18.28,e2,7.05,Math.PI-.35,'lounge ottoman');eamesOttoman(p);}
   // ---------- plan 1: the suite (entry, walk-in closet, primary bedroom and bath) ----------
   PH='1';
   art('2',-2.45,e2+6.3,18.18,Math.PI,2.2,1.6,'artLandscape','gold');

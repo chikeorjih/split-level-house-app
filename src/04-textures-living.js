@@ -81,4 +81,6 @@ function addLivingMaterials(){
     g.globalAlpha=.06;g.fillStyle='#000';for(let i=0;i<S;i+=3){g.fillRect(i,0,1,S);g.fillRect(0,i,S,1);}g.globalAlpha=1;noise(g,S,S,14);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAXANISO;MAT.artBlobs=std({map:t,roughness:.9});RNG_SEED=seed0;}MAT.artTV=std({map:tvArtTex(),roughness:.3,emissive:0xffffff,emissiveIntensity:.06,emissiveMap:null});
   MAT.ceramicBlack=std({color:0x1c1c1e,roughness:.55});MAT.book1=std({color:0x6f8173,roughness:.8});MAT.book2=std({color:0xd8cbb4,roughness:.8});MAT.pages=std({color:0xf1ece0,roughness:.9});
+  // book spines for the four-seasons bookcase (bookS0..9)
+  [0x7a2a22,0x253a5c,0x2f4a36,0xb98a3c,0xe1d7c2,0x262626,0xa5532d,0x2f6466,0x8a8780,0xefe9de].forEach((c,i)=>MAT['bookS'+i]=std({color:c,roughness:.75}));
 }

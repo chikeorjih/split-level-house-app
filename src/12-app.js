@@ -83,6 +83,9 @@ const phShown=p=>phIn(p,PHT&&!PHT.swapped?PHT.out:phKey());
 function phSwitch(set){if(PHT){PHT.t=PHT.dur;animate(0);}const out=phKey();set();updateUI();if(phKey()===out)return;
   PHT={out,in:phKey(),t:0,dur:2.2,swapped:false};phRefresh();updateUI();shadowDirty=true;dirty=true;}
 function setHouseState(s){s=s==='c'||s==='current'?'c':'a';phSwitch(()=>{HOUSE.ph=s;try{localStorage.setItem('houseState',s==='c'?'current':'addition');}catch(e){}});}
+// the addition's cladding (Tools panel): swapped in place, no rebuild
+function setAddExt(k){k=['white','grey','black','wood','lap'].includes(k)?k:'brick';HOUSE.ext=k;try{localStorage.setItem('addExt',k);}catch(e){}applyAddExt(k);if(typeof giAbort==='function')giAbort();
+  const s=$('addExt');if(s)s.value=k;dirty=true;}
 function setHousePlan(p){p=p==='2'||p==='office'?'2':'1';phSwitch(()=>{HOUSE.plan=p;try{localStorage.setItem('housePlan',p);}catch(e){}});}
 // (the top the wipe starts from and returns to: the cut, or above the roof)
 const phTop=()=>CLIP_TOP.constant<1e4?Math.min(PH_TOP,CLIP_TOP.constant):PH_TOP;
@@ -327,7 +330,7 @@ function setDiorama(on){DIO.on=on;const k=on?1:-1e5;
 // their own shadows. A level's merged mesh is used only while all its pieces are shown in full (not faded or hidden), is set aside
 // while a piece is dragged, and is rebuilt after a move or once the imported models are in.
 const FURN_SH={tags:new Map(),sig:'',mat:null};
-const furnShadowSig=()=>INSTS.length+'|'+(MODELS_READY?1:0)+'|'+INSTS.map(i=>(i.dx||0).toFixed(3)+','+(i.dz||0).toFixed(3)+','+(i.ry||0).toFixed(4)+(i.variant?','+i.variant:'')+(i.hiddenByVariant?',h':'')).join(';');
+const furnShadowSig=()=>INSTS.length+'|'+(MODELS_READY?1:0)+'|'+INSTS.map(i=>(i.dx||0).toFixed(3)+','+(i.dz||0).toFixed(3)+','+(i.ry||0).toFixed(4)+(i.variant?','+i.variant:'')+(i.hiddenByVariant?',h':'')+(i.hiddenByChoice?',c':'')).join(';');
 function furnShadowBuild(){for(const e of FURN_SH.tags.values()){scene.remove(e.mesh);e.mesh.geometry.dispose();for(const o of e.src)o.castShadow=true;}FURN_SH.tags.clear();
   scene.updateMatrixWorld();const by=new Map();
   for(const i of INSTS){if(!i.group||!i.group.traverse)continue;i.group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!(o.castShadow||o.userData.furnCast))return;const m=o.material;
@@ -570,6 +573,7 @@ function buildUI(){
   // the side panels sit just under the top bar, however many rows it wraps to
   {const bar=$('bar'),f=()=>document.documentElement.style.setProperty('--barB',(bar.getBoundingClientRect().bottom+12)+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(bar);f();}
   document.querySelectorAll('.seg button[data-state]').forEach(b=>b.addEventListener('click',()=>setHouseState(b.dataset.state)));document.querySelectorAll('.seg button[data-plan]').forEach(b=>b.addEventListener('click',()=>setHousePlan(b.dataset.plan)));
+  $('addExt').value=HOUSE.ext;$('addExt').addEventListener('change',()=>{setAddExt($('addExt').value);$('addExt').blur();});
   buildGoto();$('goto').addEventListener('change',()=>{const sel=$('goto');if(sel.value==='')return;teleportRoom(SPEC.allRooms[+sel.value]);sel.value='';sel.blur();});
 }
 // the Jump to list: the shown state's rooms (values index SPEC.allRooms)
@@ -661,7 +665,7 @@ async function loadTextureOverrides(){if(!/^https?:/.test(location.protocol))ret
     if(t.rotateDeg){tx.center.set(.5,.5);tx.rotation=t.rotateDeg*Math.PI/180;}if(srgb)tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=MAXANISO;res(tx);},undefined,()=>{console.warn('texture override not found: '+f);res(null);});});
   let ti=0;for(const t of list){LD.stage('textures',(++ti)+' of '+list.length,(ti-1)/list.length);const m=MAT[t.material];if(!m){console.warn('unknown material in manifest: '+t.material);continue;}
     const [mp,nm,rm]=await Promise.all([load(t.map,t,true),load(t.normal,t,false),load(t.roughness,t,false)]);if(mp)m.map=mp;if(mp&&t.color)m.color.set(t.color);if(mp&&t.selfLit){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=mp;m.emissiveIntensity=t.selfLit;}if(nm){m.normalMap=nm;const k=t.normalScale!==undefined?t.normalScale:.5;m.normalScale.set(k,k);}if(rm)m.roughnessMap=rm;if(t.roughnessValue!==undefined)m.roughness=t.roughnessValue;npApply(m);m.needsUpdate=true;}
-  refreshFades();dirty=true;}
+  applyAddExt(HOUSE.ext);refreshFades();dirty=true;}
 // (each stage is named on the loading screen as it is reached, through LOADUI in index.html; the page is given a frame to show it before
 // the long, blocking build)
 const LD=window.LOADUI||{stage(){},done(){},ready(){},fail(){},pending(){return null;}},paintNow=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));

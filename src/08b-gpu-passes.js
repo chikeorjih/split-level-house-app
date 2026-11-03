@@ -49,14 +49,14 @@ function gpuComp(){const {uv,vec2,vec4,float,mix,select}=GPU_PASS;
     c=c.mul(mix(1,a.div(9),u.aoS)).mul(mix(1,a2.div(9),u.aoS2));c=select(u.volS.greaterThan(0),c.add(u.tVol.sample(q).rgb.mul(u.volS)),c);
     c=c.add(u.tL1.sample(q).rgb.add(u.tL2.sample(q).rgb.mul(.8)).mul(u.bl));
     return vec4(mix(u.tAcc.sample(q).rgb,c,u.w),1);});}
-// ---------- output: ACES, saturation, vignette, sRGB, colour grade, dither (rendered with the renderer's output transform off) ----------
+// ---------- output: ACES, saturation, sRGB, colour grade, dither (rendered with the renderer's output transform off) ----------
 function gpuOut(){const {uv,vec2,vec3,vec4,float,mat3,mix,dot,clamp,pow,step,select,fract,sin,screenCoordinate}=GPU_PASS;
-  return SMG({t:'tex',exposure:1,ca:0,sat:1.06,vig:.22,con:1,gsat:1,gamt:1,wb:new THREE.Vector3(1,1,1),lift:new THREE.Vector3()},u=>{
-    const q=uv(),q0=q.sub(.5),s0=vec3(u.t.sample(q.sub(q0.mul(u.ca))).r,u.t.sample(q).g,u.t.sample(q.add(q0.mul(u.ca))).b);
+  return SMG({t:'tex',exposure:1,sat:1.06,con:1,gsat:1,gamt:1,wb:new THREE.Vector3(1,1,1),lift:new THREE.Vector3()},u=>{
+    const s0=u.t.sample(uv()).rgb;
     const I=mat3(.59719,.35458,.04823,.07600,.90834,.01566,.02840,.13383,.83777),O=mat3(1.60475,-.53108,-.07367,-.10208,1.10813,-.00605,-.00327,-.07276,1.07602);
     const fit=v=>v.mul(v.add(.0245786)).sub(.000090537).div(v.mul(v.mul(.983729).add(.4329510)).add(.238081));
     let c=clamp(O.mul(fit(I.mul(s0.mul(u.exposure).div(.6)))),0,1);const L=vec3(.2126,.7152,.0722);
-    c=mix(vec3(dot(c,L)),c,u.sat);c=c.mul(float(1).sub(u.vig.mul(dot(q0,q0)).mul(1.6)));c=clamp(c,0,1);
+    c=mix(vec3(dot(c,L)),c,u.sat);c=clamp(c,0,1);
     c=mix(c.mul(12.92),pow(c,vec3(1/2.4)).mul(1.055).sub(.055),step(.0031308,c));
     const c0=c;let g=clamp(c.mul(u.wb),0,1);g=g.sub(.5).mul(u.con).add(.5);g=u.lift.add(g.mul(vec3(1).sub(u.lift)));
     c=mix(c0,mix(vec3(dot(g,L)),g,u.gsat),u.gamt);c=c.add(fract(sin(dot(screenCoordinate.xy,vec2(12.9898,78.233))).mul(43758.5453)).sub(.5).div(255));

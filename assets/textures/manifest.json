@@ -206,6 +206,16 @@
       "repeatFt": 6.56,
       "source": "Laminate Floor by Dimitrios Savva and Dario Barresi, Poly Haven (CC0), https://polyhaven.com/a/laminate_floor; 2 m square",
       "note": "the lower level floors only; MAT.laminate's colour (03-textures.js) tints it yellower"
+    },
+    {
+      "material": "woodSiding",
+      "map": "wood_planks_diff_2k.jpg",
+      "normal": "wood_planks_nor_gl_2k.jpg",
+      "roughness": "wood_planks_rough_2k.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 4.92,
+      "source": "Wood Planks by Amal Kumar, Poly Haven (CC0), https://polyhaven.com/a/wood_planks; 1.5 m square, planks run across the image, used as is (owner request)",
+      "note": "the addition's composite wood siding option (Addition exterior: Composite wood siding)"
     }
   ]
 }

@@ -193,14 +193,14 @@
       "id": "theater-sofa",
       "name": "Compton sofa",
       "file": "couch-compton.min.glb",
-      "scale": 8.376,
+      "scale": 10.132,
       "place": {
         "x": 30.34,
-        "z": 5.07,
+        "z": 5.2,
         "lv": 1,
         "ry": 270
       },
-      "note": "Owner-supplied model. No product size was given: scaled to a typical low, deep sofa, 96\" wide (about 64\" deep, 27\" tall). In the lower-level sitting room, centred on the 100\" projector screen on the west wall and facing it, about 11 ft back. Stretched 20% taller (\"stretch\": y 1.2) at the owner's request.",
+      "note": "Owner-supplied model. No product size was given: first scaled to a typical 96\" sofa and stretched 20% taller (\"stretch\": y 1.2) at the owner's request, then enlarged evenly to 116\" wide (owner request, 2026-11-03): about 116\" x 77\" deep x 39\" tall. In the lower-level sitting room facing the 100\" projector screen on the west wall; at 116\" its end reached the back wall at z 0, so it sits at z 5.2, about 1/2\" clear.",
       "stretch": {
         "y": 1.2
       }
@@ -209,6 +209,8 @@
       "id": "family-sectional",
       "name": "Crate & Barrel Drift sectional, Moss",
       "file": "drift-moss.min.glb",
+      "choice": "family-sectional",
+      "choiceLabel": "Drift",
       "replaces": [
         "sectional, window side",
         "sectional, wall side"
@@ -503,6 +505,230 @@
       },
       "collide": false,
       "note": "On the top hanging shelf over the dining sideboard, right of centre (the shelves face south: local x +1.14). Owner-supplied model (plant2.glb), not to scale: the size is an estimate (11\" tall, so it clears the ceiling)."
+    },
+    {
+      "id": "four-seasons-recliner",
+      "name": "West Elm leather recliner and ottoman (four-seasons reading nook)",
+      "file": "westelm-recliner.min.glb",
+      "scale": 5.8402,
+      "replaces": [
+        "reading lounge chair",
+        "lounge ottoman"
+      ],
+      "place": {
+        "x": -18.7,
+        "z": 8.35,
+        "lv": 2,
+        "ry": 160
+      },
+      "tag": "2+",
+      "note": "Owner-supplied model (westelm-recliner.glb: 15k triangles, textures cut from 2048 to 1024 px and meshopt-compressed, 1.1 MB to 0.31 MB). Chair and ottoman are one mesh. No product size was given: scaled to a typical leather recliner with its ottoman, 36\" wide and 36.4\" tall (67\" front to back with the ottoman). In front of the bookcase, angled toward the room, in both addition plans."
+    },
+    {
+      "id": "four-seasons-sofa",
+      "name": "Tufted sofa, green (four-seasons room)",
+      "file": "tufted-couch.min.glb",
+      "spec": {
+        "w": 82,
+        "d": 32,
+        "h": 30
+      },
+      "fit": "axes",
+      "replaces": "four-seasons sofa",
+      "place": {
+        "x": -11.4,
+        "z": 7.5,
+        "lv": 2,
+        "ry": 180
+      },
+      "tag": "2+",
+      "note": "Owner-supplied model (tufted-couch.glb: 189k triangles, simplified to 57k and meshopt-compressed with textures at 1024 px, 5.7 MB to 0.47 MB). Fitted to the product size given by the owner (82\" W x 32\" D x 30\" H); the model's own proportions are a little shallower (it is stretched about 12% front to back). Facing the north windows, in both addition plans."
+    },
+    {
+      "id": "family-sectional-jonathan",
+      "name": "Jonathan sectional (family room)",
+      "file": "jonathan-couch-body.min.glb",
+      "choice": "family-sectional",
+      "choiceLabel": "Jonathan",
+      "hidePieces": [
+        "oval coffee table"
+      ],
+      "spec": {
+        "w": 118.9,
+        "d": 94.1,
+        "h": 27.6
+      },
+      "fit": "axes",
+      "replaces": [
+        "sectional, window side",
+        "sectional, wall side"
+      ],
+      "place": {
+        "x": 9.97,
+        "z": 5.66,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "Owner-supplied model (jonathan couch.glb: 31.6k triangles, textures cut from 2048 to 1024 px and meshopt-compressed, 1.66 MB to 0.37 MB), fitted to the owner's product size: an L of 118.9\" x 94.1\", 27.6\" high (its pieces are 79.5\" and 39.4\" deep/wide). An alternative to the Drift (choice \"family-sectional\"): Arrange mode's Model chips switch between them. It comes with an ottoman in front of the window leg, so the oval coffee table is hidden while it is shown (hidePieces).",
+      "hideModels": [
+        "coffee-table-hugg",
+        "hugg-ottoman-1",
+        "hugg-ottoman-2"
+      ]
+    },
+    {
+      "id": "family-sectional-andes",
+      "name": "West Elm Andes sectional (family room)",
+      "file": "westelm-sofa.min.glb",
+      "choice": "family-sectional",
+      "choiceLabel": "Andes",
+      "hidePieces": [
+        "oval coffee table"
+      ],
+      "spec": {
+        "w": 128,
+        "d": 63.5,
+        "h": 31
+      },
+      "fit": "axes",
+      "replaces": [
+        "sectional, window side",
+        "sectional, wall side"
+      ],
+      "place": {
+        "x": 10.95,
+        "z": 5.75,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "Owner-supplied model (westelm-sofa.glb: 174.5k triangles, simplified to a quarter with gltfpack -si 0.25, textures cut from 2048 to 1024 px, meshopt; 5.9 MB to 0.47 MB), fitted per axis to the owner's product size, 128\" x 63.5\" x 31\". A third alternative to the Drift and the Jonathan (choice \"family-sectional\"). Its back is about 3\" off the east wall centred between the window wall and the plant at the north end (about 1\" clear of each); the chaise covers the oval coffee table, so it is hidden while the Andes is shown (hidePieces).",
+      "hideModels": [
+        "coffee-table-hugg",
+        "hugg-ottoman-1",
+        "hugg-ottoman-2"
+      ]
+    },
+    {
+      "id": "family-sectional-carol",
+      "name": "Carol House five-piece power sectional, olive (family room)",
+      "file": "carolhouse.min.glb",
+      "choice": "family-sectional",
+      "choiceLabel": "Carol House",
+      "hideModels": [
+        "plant-family-sectional"
+      ],
+      "spec": {
+        "w": 130,
+        "d": 122,
+        "h": 28
+      },
+      "fit": "axes",
+      "replaces": [
+        "sectional, window side",
+        "sectional, wall side"
+      ],
+      "place": {
+        "x": 8.84,
+        "z": 5.75,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "Owner-supplied model (carolhouse.glb: 437k triangles, 12.8 MB), simplified with gltfpack -si 0.5 -c -vt 16 to 218k triangles, textures kept at 2048 px (2.0 MB). The source was already gltfpack'd (quantized UVs with a texture transform), so it was first unpacked to float attributes with the transform baked in; and its atlas of tiny charts needs 16-bit UVs: gltfpack's default 12 bits scrambled the texture and normal map after simplifying. The suede was recoloured from brown to olive in the texture (dark brown pixels only, hue +13 deg, saturation x0.72, value x1.2; the pillows, legs and console are untouched) to match the owner's showroom photo. Fitted per axis to the owner's size, 130\" x 122\" x 28\" (the model is about 7% shallower than 122\", so it is stretched front to back; its raised headrests would stand about 33.7\" at an even scale, flattened to 28\" at the owner's request). A fourth family-sectional choice: long leg along the east wall, short leg under the rear windows. At 122\" the short leg reaches x 3.8 and covers the plant at the window end, so that plant is hidden while it is shown (hideModels)."
+    },
+    {
+      "id": "family-ottoman-jonathan",
+      "name": "Jonathan ottoman (family room)",
+      "file": "jonathan-ottoman.min.glb",
+      "with": "family-sectional-jonathan",
+      "spec": {
+        "w": 36.6,
+        "d": 30.7,
+        "h": 15
+      },
+      "fit": "axes",
+      "place": {
+        "x": 8.62,
+        "z": 6.27,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "Split out of the owner's jonathan couch.glb (it was one mesh; the ottoman is its own connected part, 3.1k triangles), so it moves on its own in Arrange mode; shown only while the Jonathan sectional is (\"with\"). Placed where it sat in the original model, in the notch of the L. Fitted per axis to 36.6\" x 30.7\" x 15\"."
+    },
+    {
+      "id": "family-ottoman-jonathan-2",
+      "name": "Jonathan ottoman 2 (family room)",
+      "file": "jonathan-ottoman.min.glb",
+      "with": "family-sectional-jonathan",
+      "spec": {
+        "w": 36.6,
+        "d": 30.7,
+        "h": 15
+      },
+      "fit": "axes",
+      "place": {
+        "x": 8.62,
+        "z": 9.37,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "A second Jonathan ottoman (owner request), the same model as family-ottoman-jonathan, beside it along the sofa's long seat (toward the plant), about 1/2\" apart. Shown only with the Jonathan (\"with\"); movable in Arrange."
+    },
+    {
+      "id": "coffee-table-hugg",
+      "name": "Castlery Hugg coffee table (family room)",
+      "file": "hugg-table.min.glb",
+      "spec": {
+        "w": 43.3,
+        "d": 21.7,
+        "h": 17
+      },
+      "fit": "axes",
+      "replaces": [
+        "oval coffee table"
+      ],
+      "place": {
+        "x": 8.1,
+        "z": 7.7,
+        "lv": 2,
+        "ry": 90
+      },
+      "note": "Owner-supplied model (hugg-table.glb: one mesh of the table and both ottomans pulled half out, 238k triangles, 7.7 MB; gltfpack'd with quantized UVs and a texture transform). Unpacked to float attributes, split by connected part into the table (47k triangles) and one ottoman (95k), and textures cut from 2048 to 1024 px (npm run model:textures) to keep the single-file build under 16 MB, and each simplified with gltfpack -si 0.5 -c -vt 16 (16-bit UVs, as the Carol House needed): 23.6k triangles, 0.41 MB. Fitted per axis to Castlery's size given by the owner, 43.3\" x 21.7\" x 17\" (the model is about 7% wider and 9% deeper at its height). Replaces the oval coffee table in the Drift's place, long side along z; hidden with the Jonathan and the Andes, which bring their own ottoman or chaise there (their hideModels)."
+    },
+    {
+      "id": "hugg-ottoman-1",
+      "name": "Hugg ottoman, north (family room)",
+      "file": "hugg-ottoman.min.glb",
+      "spec": {
+        "w": 21.9,
+        "d": 21.1,
+        "h": 15.4
+      },
+      "fit": "axes",
+      "place": {
+        "x": 8.1,
+        "z": 6.788,
+        "lv": 2,
+        "ry": 90
+      },
+      "note": "The +x ottoman split out of hugg-table.glb (95k triangles simplified to 48k, textures at 1024 px, 0.56 MB), fitted per axis to 21.9\" x 21.1\" x 15.4\" (the model is about 9% deeper than that). Placed pushed in under the table's north half, as the owner's dimensions describe; Arrange mode slides it out (the model as supplied had both ottomans about halfway out, a 68\" run that reached the Drift's window-side seat)."
+    },
+    {
+      "id": "hugg-ottoman-2",
+      "name": "Hugg ottoman, south (family room)",
+      "file": "hugg-ottoman.min.glb",
+      "spec": {
+        "w": 21.9,
+        "d": 21.1,
+        "h": 15.4
+      },
+      "fit": "axes",
+      "place": {
+        "x": 8.1,
+        "z": 8.613,
+        "lv": 2,
+        "ry": 270
+      },
+      "note": "The same ottoman model turned 180 degrees, pushed in under the table's south half."
     }
   ]
 }

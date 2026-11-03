@@ -36,6 +36,59 @@ function brickTex(painted){const S=TX(512),[c,g]=cv(S,S);const ppf=S/4,bw=0.667*
 function sidingTex(base){const S=TX(256),[c,g]=cv(S,S);const ppf=S/4,exp=0.5*ppf;g.fillStyle=base;g.fillRect(0,0,S,S);
   for(let y=0;y<S;y+=exp){const gr=g.createLinearGradient(0,y,0,y+exp);gr.addColorStop(0,'rgba(255,255,255,.06)');gr.addColorStop(.85,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=gr;g.fillRect(0,y,S,exp);}
   noise(g,S,S,6);return tex(c,4,4);}
+// smooth painted siding boards between the battens (the battens and trim are real geometry, wallSidingTrim in 05-geometry.js): near white,
+// tinted by the material colour, with a faint paint texture and a hairline joint every 16" (under the battens); a 4 ft tile
+function vSidingTex(){const S=TX(256),[c,g]=cv(S,S),ppf=S/4;g.fillStyle='#f4f4f4';g.fillRect(0,0,S,S);
+  for(let x=0;x<S;x+=ppf*4/3){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(Math.round(x),0,TEXQ,S);}
+  noise(g,S,S,3);return tex(c,4,4);}
+// composite wood lap siding, walnut: 6" boards (8 to the 4 ft tile), each its own tone, with wavy grain that wraps, a butt joint per board
+// and a shadow line under each lap; the colour is in the map (the material's colour stays white)
+function woodSidingTex(){const S=TX(512),[c,g]=cv(S,S),bh=S/8;
+  for(let b=0;b<8;b++){const y0=b*bh,l=rr(25,31);g.fillStyle=hsl(rr(20,26),rr(13,18),l);g.fillRect(0,y0,S,bh);
+    for(let k=0;k<26;k++){const yc=y0+rr(2,bh-3),a=rr(1,3),f=Math.round(rr(1,4)),ph=rr(0,6.3),lt=rnd()<.5;
+      g.strokeStyle=hsl(22,16,lt?l+rr(4,8):l-rr(4,8));g.globalAlpha=rr(.25,.6);g.lineWidth=rr(.6,1.6)*TEXQ;g.beginPath();
+      for(let x=0;x<=S;x+=4)g.lineTo(x,yc+a*Math.sin(x/S*Math.PI*2*f+ph));g.stroke();}
+    g.globalAlpha=1;const jx=Math.round(rr(0,S));g.fillStyle='rgba(0,0,0,.45)';g.fillRect(jx,y0,TEXQ,bh);
+    g.fillStyle='rgba(255,235,210,.12)';g.fillRect(0,y0,S,TEXQ);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,y0+bh-2*TEXQ,S,2*TEXQ);}
+  noise(g,S,S,5);return tex(c,4,4);}
+// painted fiber-cement lap siding, warm tan-brown (the owner's photo): 7 boards to the 4 ft tile (6.9" exposure), each a hair different in tone,
+// a faint embossed cedar grain, a soft shadow under each lap and a lit drip edge; long boards, with a rare butt joint; the colour is in the map
+function lapSidingTex(){const S=TX(512),[c,g]=cv(S,S),bh=S/7;
+  for(let b=0;b<7;b++){const y0=Math.round(b*bh),y1=Math.round((b+1)*bh),l=rr(34,35.5);g.fillStyle=hsl(28,25,l);g.fillRect(0,y0,S,y1-y0);
+    for(let k=0;k<40;k++){const yc=y0+rr(3,bh-3);g.fillStyle=hsl(27,22,l+(rnd()<.5?-2.5:2.5));g.globalAlpha=rr(.15,.35);const x=rr(-S*.2,S);g.fillRect(x,yc,rr(S*.1,S*.5),rr(.5,1.2)*TEXQ);}
+    g.globalAlpha=1;const sh=g.createLinearGradient(0,y0,0,y0+5*TEXQ);sh.addColorStop(0,'rgba(0,0,0,.7)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(0,y0,S,5*TEXQ);
+    g.fillStyle='rgba(255,240,220,.22)';g.fillRect(0,y1-1.5*TEXQ,S,1.5*TEXQ);
+    if(b%3===1){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(Math.round(rr(0,S)),y0,TEXQ,y1-y0);}}
+  noise(g,S,S,3);return tex(c,4,4);}
+function plainPaintTex(){const S=TX(64),[c,g]=cv(S,S);g.fillStyle='#f4f4f4';g.fillRect(0,0,S,S);noise(g,S,S,3);return tex(c,2,2);}
+// the addition's switchable cladding: six materials whose maps, colours and visibility are swapped in place, so merged meshes, faded copies
+// and the path tracer all follow: the wall skin, the brick sills and soldier heads (hidden with siding), the board-and-batten battens and
+// trim (window casings: hidden with brick), the roof's fascia, and the corner boards, frieze and skirt (addCorner: hidden with brick and lap). Brick is the house's own brick and soldier
+// course, read live (so the photo textures, their tiling and roughness maps follow once loadTextureOverrides puts them on, which re-applies
+// this); white siding takes the house's white trim colour, fascia included, so it reads as part of the house; grey and black siding are
+// one colour all over, under the dark fascia; wood is walnut composite lap siding (6" boards, the colour in the map, battens hidden) with dark bronze trim and fascia (0x0b0a08: hex colours are linear here, so it reads as about #3a3631); lap is tan-brown painted lap siding with white trim and fascia
+const ADD_EXT={},ADD_EXT_KEYS=['addExt','addExtSill','addExtSoldier','addBatten','addTrim','addFascia','addCorner','addBand'];
+function addExtMats(){const V2=()=>new THREE.Vector2(1,1),wt=vSidingTex(),pt=plainPaintTex(),
+    paint=(map,col,r,vis)=>({map,normalMap:null,normalScale:V2(),roughnessMap:null,roughness:r,color:new THREE.Color(col),visible:vis!==false}),
+    dark=paint(pt,0x3b3f37,.55),
+    sv=(col,trim,fascia,r)=>[paint(wt,col,r),paint(pt,col,r,false),paint(pt,col,r,false),paint(pt,col,r),paint(pt,trim,r),fascia||paint(pt,trim,r),paint(pt,trim,r)];
+  ADD_EXT.brick=()=>[MAT.brick,MAT.brick,MAT.soldier,paint(pt,0xffffff,.5,false),paint(pt,0xffffff,.5,false),dark,paint(pt,0xffffff,.5,false)];
+  ADD_EXT.white=sv(0xf1f0eb,0xf6f6f2,null,.45);ADD_EXT.grey=sv(0x45494d,0x45494d,dark,.7);
+  // (wood reads MAT.woodSiding live, like brick: its procedural boards stand in until the photo-based composite_siding texture loads)
+  {const wd=woodSidingTex();MAT.woodSiding=std({map:wd,normalMap:normalFrom(wd,1.2),roughness:.8});}
+  ADD_EXT.wood=()=>{const W=MAT.woodSiding,bronze=paint(pt,0x0b0a08,.9);
+    return [W,paint(pt,0,.5,false),paint(pt,0,.5,false),paint(pt,0,.5,false),bronze,bronze,bronze];};
+  ADD_EXT.black=sv(0x1f2022,0x1f2022,dark,.65);
+  // brown lap siding: the tan-brown boards run to the corners and the roof (colour in the map; battens, corner boards, frieze and skirt hidden), with the house's white trim on the casings and fascia
+  {const lp=lapSidingTex();MAT.lapSiding=std({map:lp,normalMap:normalFrom(lp,1.5),roughness:.75});}
+  ADD_EXT.lap=()=>{const wh=paint(pt,0xf6f6f2,.45);return [MAT.lapSiding,paint(pt,0,.5,false),paint(pt,0,.5,false),paint(pt,0,.5,false),wh,wh,paint(pt,0,.5,false),MAT.lapSiding];};
+  for(const k of ADD_EXT_KEYS)MAT[k]=std({map:MAT.brick.map,roughness:.9});applyAddExt(HOUSE.ext);}
+function applyAddExt(k){const e=ADD_EXT[k]||ADD_EXT.brick,v=(typeof e==='function'?e():e).slice();if(v.length<ADD_EXT_KEYS.length)v.push(MAT.trim);   // (addBand: the soffit edge, the house's white unless an option gives its own)
+  ADD_EXT_KEYS.forEach((key,i)=>{const m0=MAT[key],ms=[m0],s=v[i];
+  if(typeof FADE!=='undefined')for(const c of FADE.values())if(c.userData.base===m0)ms.push(c);
+  for(const m of ms){m.map=s.map;m.normalMap=s.normalMap||null;m.normalScale.copy(s.normalScale);m.roughnessMap=s.roughnessMap||null;m.roughness=s.roughness;m.color.copy(s.color);
+    m.visible=s.visible!==false;if(typeof npApply==='function')npApply(m);m.needsUpdate=true;}
+  if(typeof PTRACE!=='undefined'&&PTRACE.mats)PTRACE.mats.delete(m0);});}
 function shingleTex(){const S=TX(512),[c,g]=cv(S,S);const ppf=S/6,row=0.42*ppf;g.fillStyle='#3a3d40';g.fillRect(0,0,S,S);
   for(let y=0;y<S;y+=row){let x=-rr(0,40);while(x<S){const w=rr(.6,1.4)*ppf;g.fillStyle=hsl(210,rr(2,7),rr(18,30));g.fillRect(x,y,w-2,row-3);x+=w;}
     g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y+row-3,S,3);}
@@ -47,6 +100,12 @@ function herringboneTex(){const S=TX(512),[c,g]=cv(S,S);const Wd=S/8,L=Wd*4;g.fi
 function gridTileTex(tw,th,base,grout,ft,jitter){const S=TX(512),[c,g]=cv(S,S);const ppf=S/ft;g.fillStyle=grout;g.fillRect(0,0,S,S);
   const gw=1.5*TEXQ;for(let y=0,r=0;y<S;y+=th*ppf,r++){const off=jitter?(r%2)*tw*ppf/2:0;for(let x=-tw*ppf;x<S;x+=tw*ppf){g.fillStyle=base();g.fillRect(x+off+gw,y+gw,tw*ppf-2*gw,th*ppf-2*gw);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+off+gw,y+gw,tw*ppf-2*gw,(th*ppf-2*gw)*.35);}}
   noise(g,S,S,6);return tex(c,ft,ft);}
+// white quartz with soft grey and gold veins (the four-seasons bar's counter): a 4 ft tile
+function quartzVeinTex(){const S=TX(512),[c,g]=cv(S,S);g.fillStyle='#f2f0eb';g.fillRect(0,0,S,S);
+  for(let k=0;k<6;k++){const pts=[];let x=rr(0,S),y=-20,dx=rr(-12,12);while(y<S+20){pts.push([x,y]);dx=dx*.7+rr(-8,8);x+=dx;y+=rr(40,80);}
+    g.strokeStyle=k%2?'rgba(160,154,144,.16)':'rgba(186,160,118,.32)';g.lineWidth=rr(.8,2.2)*TEXQ;g.lineJoin='round';
+    for(const ox of [-S,0,S]){g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(px+ox,py):g.moveTo(px+ox,py));g.stroke();}}
+  noise(g,S,S,3);return tex(c,4,4);}
 function barTileTex(){const S=256,[c,g]=cv(S,S);g.fillStyle='#22324a';g.fillRect(0,0,S,S);
   const petal=(cx,cy,r)=>{g.fillStyle='#e9ece8';for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.ellipse(cx+Math.cos(a)*r*.55,cy+Math.sin(a)*r*.55,r*.38,r*.15,a,0,7);g.fill();}g.beginPath();g.arc(cx,cy,r*.15,0,7);g.fill();};
   for(const [x,y] of [[0,0],[S,0],[0,S],[S,S]])petal(x,y,46);petal(S/2,S/2,30);
@@ -128,8 +187,8 @@ function slateTex(){const S=TX(512),[c,g]=cv(S,S);const ppf=S/6,row=0.5*ppf,tw=0
       g.fillRect(x+off+1.5,y+1,tw-3,row-3);g.fillStyle='rgba(255,255,255,.04)';g.fillRect(x+off+1.5,y+1,tw-3,row*.3);}
     g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,y+row-2.5,S,2.5);}
   noise(g,S,S,14);return tex(c,6,6);}
-function seamTex(){const S=TX(256),[c,g]=cv(S,S);const ppf=S/4;g.fillStyle='#2f3337';g.fillRect(0,0,S,S);
-  for(let x=0;x<S;x+=1.5*ppf){g.fillStyle='#4a4f54';g.fillRect(x,0,3,S);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+3,0,2,S);}
+function seamTex(base,rib){const S=TX(256),[c,g]=cv(S,S);const ppf=S/4;g.fillStyle=base||'#2f3337';g.fillRect(0,0,S,S);
+  for(let x=0;x<S;x+=1.5*ppf){g.fillStyle=rib||'#4a4f54';g.fillRect(x,0,3,S);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+3,0,2,S);}
   noise(g,S,S,6);return tex(c,4,4);}
 function soldierTex(){const S=TX(256),[c,g]=cv(S,S);const ppf=S/2,bw=.222*ppf,m=3;g.fillStyle='#bdb3a4';g.fillRect(0,0,S,S);
   for(let x=0;x<S;x+=bw){g.fillStyle=hsl(rr(4,14),rr(46,60),rr(27,38));g.fillRect(x+m/2,0,bw-m,S);}noise(g,S,S,22);return tex(c,2,100);}
@@ -146,8 +205,11 @@ function brownShingleTex(){const S=TX(512),[c,g]=cv(S,S);const ppf=S/6,row=0.42*
 function addFacadeMaterials(){
   MAT.slateRoof=std({map:slateTex(),roughness:.7});
   MAT.metalRoof=std({map:seamTex(),roughness:.45,metalness:.35});
+  // the addition's standing seam in the house's slate grey (roof_slates_03 averages about #66655f), matte enough to read as the same roof
+  MAT.addRoof=std({map:seamTex('#625e57','#76726a'),roughness:.7,metalness:0});
   MAT.soldier=std({map:soldierTex(),roughness:.9});
-  MAT.stone=std({map:plainNoise('#b9ad97',4,24),roughness:.95});
+  // the exposed foundation walls (house and addition): concrete painted a dark muted blue, as in the listing photo
+  MAT.stone=std({map:plainNoise('#43464b',4,12),roughness:.85});
   MAT.edgeStone=std({map:plainNoise('#8a8072',3,30),roughness:.95});
   MAT.frameDark=std({color:0x3b3f37,roughness:.55});
   MAT.dormerClad=std({color:0xf1f1ec,roughness:.55});   // painted white, as in the front photo
@@ -170,8 +232,8 @@ function normalFrom(map,strength,invert){if(!map||!map.image)return null;const s
     const dy=(at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
     let nx=-dx*strength,ny=dy*strength,nz=1;const L=Math.hypot(nx,ny,nz);const k=(y*W+x)*4;q[k]=(nx/L*.5+.5)*255;q[k+1]=(ny/L*.5+.5)*255;q[k+2]=(nz/L*.5+.5)*255;q[k+3]=255;}
   g.putImageData(o,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.copy(map.repeat);t.center.copy(map.center);t.rotation=map.rotation;t.anisotropy=MAXANISO;return t;}
-function addRelief(){const R=[['oak',1.6],['brick',3.5,1],['brickWhite',2.5],['siding',2.5],['sidingNew',2.5],['sidingWhite',2.5],['roof',3],['slateRoof',3.5],['slate',3],['tileBath',2.5],['subway',2.5],['showerTile',2.5],['showerTileDark',2.5],
-    ['paver',3],['deckOld',3],['deckNew',3],['flagstone',3],['metalRoof',2],['soldier',3,1],['grass',1.4],['bark',3],['concrete',1.2],['drive',1.2],['asphalt',1.5],['stone',1.6],['beam',2],['roofBrown',3],['olive',1.6],['pillowTaupe',1.4],['pillowRust',1.2],['knitIvory',3.5],['knitMustard',3.5],['rugShag',2.6],['rugGeo',2.6],['rugNursery',2.2],['rugNurseryBig',1.6],['playMat',1.2],['linen2',1]];
+function addRelief(){const R=[['oak',1.6],['brick',3.5,1],['brickWhite',2.5],['siding',2.5],['sidingNew',2.5],['sidingWhite',2.5],['roof',3],['slateRoof',3.5],['slate',3],['tileBath',2.5],['subway',2.5],['showerTile',2.5],['showerTileDark',2.5],['barGreenTile',2.5],
+    ['paver',3],['deckOld',3],['deckNew',3],['flagstone',3],['metalRoof',2],['addRoof',2],['soldier',3,1],['grass',1.4],['bark',3],['concrete',1.2],['drive',1.2],['asphalt',1.5],['stone',1.6],['beam',2],['roofBrown',3],['olive',1.6],['pillowTaupe',1.4],['pillowRust',1.2],['knitIvory',3.5],['knitMustard',3.5],['rugShag',2.6],['rugGeo',2.6],['rugNursery',2.2],['rugNurseryBig',1.6],['playMat',1.2],['linen2',1]];
   for(const [k,st,inv] of R){const m=MAT[k];if(m&&m.map){const n=normalFrom(m.map,st*.5,!!inv);if(n){m.normalMap=n;m.needsUpdate=true;}}}}
 const MAT={};
 const CLIP_TOP=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5), CLIP_BOT=new THREE.Plane(new THREE.Vector3(0,1,0),1e5);
@@ -207,6 +269,12 @@ function makeMaterials(){
   MAT.showerTile=std({map:gridTileTex(.33,.66,()=>hsl(200,4,rr(88,93)),'#b9bcbc',2,false),roughness:.25});
   MAT.showerTileDark=std({map:gridTileTex(.33,.66,()=>hsl(210,4,rr(30,36)),'#55585a',2,false),roughness:.3});   // (dark grey: the suite plan's wet room)
   MAT.barTile=std({map:barTileTex(),roughness:.35});
+  // the four-seasons wet bar: glossy deep-green 2.4" x 8" stacked tile in white grout, veined quartz, a wine fridge's tinted glass, LED strips
+  MAT.barGreenTile=std({map:gridTileTex(.2,2/3,()=>hsl(rr(148,158),rr(28,42),rr(17,27)),'#e4e1d8',2,false),roughness:.12});
+  MAT.quartzVein=std({map:quartzVeinTex(),roughness:.2});
+  MAT.wineGlass=std({color:0x1b1f21,transparent:true,opacity:.42,roughness:.04,metalness:.2,depthWrite:false});
+  MAT.ledStrip=std({color:0xfff4e2,emissive:0xffe4bd,emissiveIntensity:1.3,roughness:.5});
+  MAT.leatherBlack=std({color:0x161414,roughness:.4});
   MAT.concrete=std({map:plainNoise('#a7a59f',6,20),roughness:.95});
   MAT.drive=std({map:plainNoise('#b2afa7',8,18),roughness:.95});
   MAT.driveway=std({map:plainNoise('#a9a69e',8,18),roughness:.95});
@@ -269,6 +337,7 @@ function makeMaterials(){
       g.fillStyle=`rgba(20,12,6,${.35*dk})`;g.fillRect(0,b*bh,W,1);}
     noise(g,W,H,10);const mk=rot=>{const t=rot?tex(c,2,4,{rot:Math.PI/2}):tex(c,4,2);return std({map:t,normalMap:normalFrom(t,.8),roughness:.48});};return [mk(false),mk(true)];};
     [MAT.walnutGrain,MAT.walnutGrainV]=boards(22,34,24,'150,105,70',1,.45);[MAT.walnutWarm,MAT.walnutWarmV]=boards(22,44,34,'190,130,85',.85,.4);
+    [MAT.walnutMid,MAT.walnutMidV]=boards(24,36,29,'165,115,75',.95,.42);   // (the four-seasons bookcase and bar, as the owner's photo)
     [MAT.oakShelf,MAT.oakShelfV]=boards(32,36,60,'240,215,175',.45,.2);
     // hammered black steel (the shelves' straps): overlapping soft dents as the height for a normal map; a 6" tile in feet
     const S=TX(256),[c,g]=cv(S,S);g.fillStyle='#808080';g.fillRect(0,0,S,S);
@@ -280,6 +349,8 @@ function makeMaterials(){
   MAT.porcelain=std({color:0xf8f8f6,roughness:.15});
   MAT.mirror=std({color:0xdfe6ea,metalness:1,roughness:.04});
   MAT.shade=std({color:0xf4ecd8,roughness:.9,emissive:0xffe3b0,emissiveIntensity:.35,side:THREE.DoubleSide});
+  // ceiling fixtures' diffusers (bedroom fan domes, recessed cans): lit whenever the overhead lights are (updateLampPool)
+  MAT.shadeCeil=std({color:0xf4ecd8,roughness:.9,emissive:0xffe3b0,emissiveIntensity:.35,side:THREE.DoubleSide});
   MAT.light=std({color:0xffffff,emissive:0xfff3dc,emissiveIntensity:1.2});
   MAT.ledStrip=std({color:0xfff2dc,emissive:0xffc98a,emissiveIntensity:.1});
   MAT.flame=std({color:0xfff2c8,emissive:0xffd890,emissiveIntensity:1.5});
@@ -330,12 +401,12 @@ function makeMaterials(){
   MAT.fanBlade=std({color:0x3d2b21,roughness:.6});
   MAT.shutter=std({color:0x2a2c2f,roughness:.85});          // dark grey painted shutters (front)
   addFacadeMaterials();addLivingMaterials();
-  addRelief();
+  addRelief();addExtMats();
   // clear coats (Ultra only): floors, cabinets, counters, tile and lacquered or leather furniture become physical materials with a coat of
   // [strength, roughness]; applyLightBalance turns the coat on in Ultra (at 0 the physical shader looks the same as the standard one)
   for(const [k,cc,ccr] of [['oak',.11,.12],['cab',.2,.15],['cabDark',.2,.15],['quartz',.6,.04],['walnutDark',.6,.07],['oakFurn',.5,.1],['oakLight',.4,.12],['leather',.3,.25],
-    ['tileBath',.6,.04],['subway',.7,.03],['showerTile',.6,.04],['showerTileDark',.6,.04],['barTile',.6,.05],['porcelain',.8,.03],['ceramicWhite',.6,.05],['washer',.5,.06],['doorWhite',.25,.15],['tread',.4,.1],['slate',.35,.15]])physify(k,cc,ccr);
-  antiTile(MAT.grass,true,.16);for(const k of ['drive','driveway','concrete','asphalt'])antiTile(MAT[k],false,.16);for(const k of ['brick','roof','slateRoof'])antiTile(MAT[k],false,.1);
+    ['tileBath',.6,.04],['subway',.7,.03],['showerTile',.6,.04],['showerTileDark',.6,.04],['barGreenTile',.9,.03],['quartzVein',.6,.06],['leatherBlack',.35,.3],['barTile',.6,.05],['porcelain',.8,.03],['ceramicWhite',.6,.05],['washer',.5,.06],['doorWhite',.25,.15],['tread',.4,.1],['slate',.35,.15]])physify(k,cc,ccr);
+  antiTile(MAT.grass,true,.16);for(const k of ['drive','driveway','concrete','asphalt'])antiTile(MAT[k],false,.16);for(const k of ['brick','roof','slateRoof','addExt','addExtSill','addExtSoldier'])antiTile(MAT[k],false,.1);
 }
 // break up visible texture repeats: optionally blend in a second, rotated and rescaled sample of the same texture through a noise mask,
 // and add broad light/dark patches. Settings are uniforms, so every patched material shares one shader program.

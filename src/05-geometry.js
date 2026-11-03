@@ -2,7 +2,7 @@
 "use strict";
 // ================= GEOMETRY ENGINE =================
 const BUCKETS=new Map(); const COLS=phStamp([]); const WALKS=phStamp([]); const PIECES=phStamp([]);
-const ROOF_MATS=new Set(['roof','slateRoof','roofBrown','metalRoof']);
+const ROOF_MATS=new Set(['roof','slateRoof','roofBrown','metalRoof','addRoof']);
 function bucket(tag,mat,flags){tag=phTag(tag);const k=tag+'|'+mat+'|'+(flags||'');let b=BUCKETS.get(k);
   if(!b){b={tag,mat,flags:flags||'',p:[],n:[],u:[]};BUCKETS.set(k,b);}return b;}
 function addCol(x0,x1,z0,z1,y0,y1){const c={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),y0,y1};COLS.push(c);return c;}
@@ -104,12 +104,14 @@ function wallBuild(w){
       const y0=Math.max(o.y0,sy0),y1=Math.min(o.y1,sy1);if(y1<=y0)continue;
       B(mat,oa0-0.01,oa0+0.05,cA,cB,y0,y1);B(mat,oa1-0.05,oa1+0.01,cA,cB,y0,y1);}
   };
-  if(w.ext)skin(w.ext,w.ext.mat,0.14,0);
+  // (ext2: a second cladding on the same face, e.g. the painted concrete foundation below the brick: ext takes y0, ext2 y1)
+  for(const e of [w.ext,w.ext2])if(e)skin(e,e.mat,0.14,0);
   // wrap the cladding over the wall's ends where it reaches them, so an outside corner shows brick (or stone), not the bare wall core
-  if(w.ext){const e=w.ext,sy0=e.y0!==undefined?e.y0:w.y0,sy1=e.y1!==undefined?e.y1:w.y1,f=c+e.side*(t/2+.14),cA=Math.min(c-t/2,f),cB=Math.max(c+t/2,f);
+  for(const e of [w.ext,w.ext2])if(e){const sy0=e.y0!==undefined?e.y0:w.y0,sy1=e.y1!==undefined?e.y1:w.y1,f=c+e.side*(t/2+.14),cA=Math.min(c-t/2,f),cB=Math.max(c+t/2,f);
     for(const [end,dir,reach] of [[a0,-1,e.a0===undefined||e.a0<=a0+.01],[a1,1,e.a1===undefined||e.a1>=a1-.01]]){
       if(!reach)continue;for(const p of pieces)if(p[0]<=end+.01&&p[1]>=end-.01){const y0=Math.max(p[2],sy0),y1=Math.min(p[3],sy1);
         if(y1-y0>.01)B(e.mat,dir<0?end-.02:end,dir<0?end:end+.02,cA,cB,y0,y1);}}}
+  if(w.ext&&w.ext.mat==='addExt')wallSidingTrim(w,ax,a0,a1,c,t,tag,B,ops);
   // paint: a thin coat of pt.mat (default the dining room's charcoal) over one side of the wall
   if(w.paint)for(const pt of w.paint){const pm=pt.mat||'charcoal';skin(pt,pm,0.02,0.003,true);if(pm!=='charcoal')continue;
     // chair rail in the dining room, painted the walls' charcoal (in satin)
@@ -122,6 +124,22 @@ function wallBuild(w){
   ops.forEach((o,i)=>{OWNER={key:wkey+'.o'+i,kind:'opening',fn:'op',loc:wloc,label:OPEN_LABEL[o.k]||o.k,parent:wel.id,id:wel.id+'.'+(i+1)};openingBuild(w,o,ax,c,t,tag,B);});
   OWNER=null;
 }
+// the addition's board-and-batten (its materials hidden while the addition is brick, see applyAddExt): 2" battens every 16" on a world grid,
+// stopping at the window trim; 5" corner boards at the wall's ends; a 4" frieze under the roof's fascia (following the roof's slope); an 8"
+// skirt board at the bottom (those three are addCorner, so a siding can drop them and keep its casings); and flat 4" window casings with a sill and an apron (where the frieze sits right on a window, it is its head)
+function wallSidingTrim(w,ax,a0,a1,c,t,tag,B,ops){const sd=w.ext.side,f=c+sd*(t/2+.14),F=(d0,d1)=>[Math.min(f+sd*d0,f+sd*d1),Math.max(f+sd*d0,f+sd*d1)],
+    top=a=>addRoofY(ax==='x'?c:a)-.445,fz=a=>top(a)-.35,y0=w.y0,sk=y0+.65,P=(a,y,d)=>ax==='x'?[a,y,f+sd*d]:[f+sd*d,y,a];
+  const [s0,s1]=F(0,.08);B('addCorner',a0,a1,s0,s1,y0,sk);
+  beam(tag,'addCorner',P(a0,top(a0)-.175,.04),P(a1,top(a1)-.175,.04),.08,.35);
+  for(const a of [a0,a1]){const [k0,k1]=F(0,.1),e=a===a0?a0:a1-.42;B('addCorner',e,e+.42,k0,k1,y0,top(a));}
+  const win=ops.filter(o=>o.y0>y0+.5),hd=o=>Math.min(o.y1+.33,fz(o.c));
+  for(const o of win){const oa0=o.c-o.w/2,oa1=o.c+o.w/2,h=hd(o),[q0,q1]=F(0,.07),[l0,l1]=F(0,.16),[r0,r1]=F(0,.06);
+    B('addTrim',oa0-.33,oa0,q0,q1,o.y0,h);B('addTrim',oa1,oa1+.33,q0,q1,o.y0,h);if(h>o.y1+.05)B('addTrim',oa0-.33,oa1+.33,q0,q1,o.y1,h);
+    B('addTrim',oa0-.42,oa1+.42,l0,l1,o.y0-.12,o.y0);B('addTrim',oa0-.25,oa1+.25,r0,r1,o.y0-.4,o.y0-.12);}
+  const [b0,b1]=F(0,.06),G=4/3;
+  for(let a=Math.ceil((a0+.6)/G)*G;a<a1-.6;a+=G){const x0=a-.085,x1=a+.085;let segs=[[sk,fz(a)]];
+    for(const o of win){if(x1<o.c-o.w/2-.42||x0>o.c+o.w/2+.42)continue;const lo=o.y0-.4,hi=hd(o);segs=segs.flatMap(([p,q])=>[[p,Math.min(q,lo)],[Math.max(p,hi),q]]);}
+    for(const [p,q] of segs)if(q-p>.1)B('addBatten',x0,x1,b0,b1,p,q);}}
 function openingBuild(w,o,ax,c,t,tag,B){const B0=B;
   const oa0=o.c-o.w/2,oa1=o.c+o.w/2,y0=o.y0,y1=o.y1,ext=w.ext?w.ext.side:1,J=0.16;
   const col=(pa0,pa1,cy0,cy1)=>{if(ax==='x')addCol(pa0,pa1,c-t/2,c+t/2,cy0,cy1);else addCol(c-t/2,c+t/2,pa0,pa1,cy0,cy1);};
@@ -146,9 +164,9 @@ function openingBuild(w,o,ax,c,t,tag,B){const B0=B;
       else if(o.k==='win'&&o.y1-o.y0>5){half('trim',true,oa0,oa1,y1-1.25,y1-1.15,.1);half(XM,false,oa0,oa1,y1-1.25,y1-1.15,.1);}
       glassP(oa0+J,oa1-J,y0+J,y1-J,o.k==='frost'?'frost':'glass');
       B('trim',oa0-.1,oa1+.1,Math.min(c,c-xs*(t/2+.12)),Math.max(c,c-xs*(t/2+.12)),y0-.06,y0+.02);
-      if(hasExt&&w.ext.mat==='brick'){const f=c+ext*(t/2);const skTop=w.ext.y1!==undefined?w.ext.y1:w.y1;
-        B('brick',oa0-.25,oa1+.25,Math.min(f,f+ext*.34),Math.max(f,f+ext*.34),y0-.32,y0-.02);
-        if(y1+.7<=skTop+.01)B('soldier',oa0-.35,oa1+.35,Math.min(f+ext*.12,f+ext*.19),Math.max(f+ext*.12,f+ext*.19),y1+.02,y1+.7);}
+      if(hasExt&&(w.ext.mat==='brick'||w.ext.mat==='addExt')){const f=c+ext*(t/2);const skTop=w.ext.y1!==undefined?w.ext.y1:w.y1,AX=w.ext.mat==='addExt';
+        B(AX?'addExtSill':'brick',oa0-.25,oa1+.25,Math.min(f,f+ext*.34),Math.max(f,f+ext*.34),y0-.32,y0-.02);
+        if(y1+.7<=skTop+.01)B(AX?'addExtSoldier':'soldier',oa0-.35,oa1+.35,Math.min(f+ext*.12,f+ext*.19),Math.max(f+ext*.12,f+ext*.19),y1+.02,y1+.7);}
       else if(hasExt){const f=c+ext*(t/2);B(XM,oa0-.1,oa1+.1,Math.min(f,f+ext*.2),Math.max(f,f+ext*.2),y0-.08,y0);}
       col(oa0,oa1,y0,y1);break;}
     case 'door':{DOORS.push({tag,ax,c,t,oa0,oa1,y0,hinge:o.sw[0],side:o.sw[1],isNew:!!o.isNew});casing([-1,1]);

@@ -149,22 +149,26 @@ box('3','brick',44.6,54.4,8.6,GE+.1,10.3,10.9);
   for(const [x,z] of [[18.75,31.98],[45.0,31.95],[35.95,31.95]]){box('3','blackMetal',x-.22,x+.22,5.6,6.5,z,z+.32);box('3','shade',x-.17,x+.17,5.68,6.38,z+.06,z+.3);LAMPS.push({v:new THREE.Vector3(x,6.0,z+.6),k:'outdoor'});}
   // addition: brick box under a near-flat dark standing-seam roof (draining to the rear), dark fascia (all of it: the addition state only)
   PH='a';
-  quadSlab('roof','metalRoof',[[-21.85,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(32.85)+.12,32.85],[-21.85,addRoofY(32.85)+.12,32.85]],.3,'new');
-  polyWall('2','brick','z',-21.5,.6,[[-1.65,3.85],[32.5,3.85],[32.5,4.6],[-1.65,3.92]]);
-  box('roof','frameDark',-21.95,0.2,addRoofY(32.85)-.45,addRoofY(32.85)+.2,32.75,32.95);
-  box('roof','frameDark',-21.95,0.2,addRoofY(-2)-.45,addRoofY(-2)+.2,-2.1,-1.9);
-  beam('roof','frameDark',[-21.85,addRoofY(-2)-.12,-2.0],[-21.85,addRoofY(32.85)-.12,32.85],.2,.65);
+  quadSlab('roof','addRoof',[[-21.85,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(32.85)+.12,32.85],[-21.85,addRoofY(32.85)+.12,32.85]],.3,'new');
+  polyWall('2','addExt','z',-21.5,.6,[[-2.09,3.85],[32.94,3.85],[32.94,4.61],[-2.09,3.91]]);
+  box('roof','addFascia',-21.99,0.55,addRoofY(32.85)-.45,addRoofY(32.85)+.2,32.75,32.99);   // (fascia: dark, or the house's white with white siding)
+  box('roof','addFascia',-21.99,0.55,addRoofY(-2)-.45,addRoofY(-2)+.2,-2.14,-1.9);   // (a little proud of the cladding, whose wraps round the corners reach 2.11 and 32.96 / x -21.96)
+  // (the roof's two east corners, past the house's walls, reach the square cladding corners at x 0.44)
+  for(const [z0,z1] of [[-2.0,-0.44],[32.04,32.85]])quadSlab('roof','addRoof',[[0.2,addRoofY(z0)+.12,z0],[0.55,addRoofY(z0)+.12,z0],[0.55,addRoofY(z1)+.12,z1],[0.2,addRoofY(z1)+.12,z1]],.3,'new');
+  beam('roof','addFascia',[-21.87,addRoofY(-2)-.12,-2.12],[-21.87,addRoofY(32.85)-.12,32.97],.24,.65);
   // four-seasons ceiling follows the low roof, beams kept
   const cy=z=>addRoofY(z)-.45;
   quadSlab('C2','ceiling',[[-21.2,cy(-1.35),-1.35],[-0.3,cy(-1.35),-1.35],[-0.3,cy(12.7),12.7],[-21.2,cy(12.7),12.7]],.1);
   for(let z=-0.6;z<=12.4;z+=2.6)beam('C2','beam',[-21.1,cy(z)-.17,z],[-0.4,cy(z)-.17,z],.35,.3);
   box('2','wall',-4.9,0,3.45,3.85,12.7,13.1);
-  // underside of the suite floor, seen through the lower openings
-  box('X','underside',-21.2,-0.3,-5.62,-5.45,12.9,32.2);
-  // soffit under the four-seasons room + wood posts (1 ft square) over the patio
-  box('2','trim',-21.8,0,-6.0,-5.4,-1.95,12.9);
-  for(const [x,z] of [[-21.2,-1.35],[-14.3,-1.35],[-7.3,-1.35],[-0.9,-1.35],[-21.2,5.8]]){box('X','pierWood',x-.5,x+.5,-16.05,-5.9,z-.5,z+.5);addCol(x-.5,x+.5,z-.5,z+.5,-16.05,-5.9);}
-  box('X','beam',-21.8,0,-6.6,-5.95,-1.7,-1.0);
+  // the addition on nine piers and three beams: a closed soffit under the whole floor, three built-up wood beams running east-west (their
+  // east ends bear on the house's wall; the street-side concrete wall carries the south edge), each on three 1 ft wood posts standing on
+  // 2 ft concrete footings at grade (the patio pavers under the north row)
+  box('2','trim',-21.8,0,-6.0,-5.4,-1.95,32.2);
+  // (the soffit's outer edge, north and west, flush with the cladding: white like the soffit, brown with lap siding, see applyAddExt)
+  box('2','addBand',-21.94,0,-6.0,-5.5,-2.09,-1.95);box('2','addBand',-21.94,-21.8,-6.0,-5.5,-1.95,32.2);
+  for(const z of [-1.35,10.0,21.3]){box('X','beam',-21.8,0,-6.6,-5.95,z-.4,z+.4);
+    for(const x of [-21.0,-14.0,-7.0]){const g=z<6.5?-16.05:terrainH(x,z);box('X','concrete',x-1,x+1,g-.2,g+.35,z-1,z+1);box('X','pierWood',x-.5,x+.5,g+.35,-6.6,z-.5,z+.5);addCol(x-.5,x+.5,z-.5,z+.5,g,-6.6);}}
   PH=null;
 
   // ---------- decks, porch, patio ----------

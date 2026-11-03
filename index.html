@@ -142,6 +142,7 @@
   <section class="grp" aria-labelledby="gTools"><h3 id="gTools">Tools</h3>
     <div class="ctl col">
       <label class="field">Jump to <select id="goto"></select></label>
+      <label class="field" title="The addition's exterior walls">Addition exterior <select id="addExt"><option value="brick">Brick</option><option value="white">White siding</option><option value="grey">Dark grey siding</option><option value="black">Black siding</option><option value="wood">Composite wood siding</option><option value="lap">Brown lap siding</option></select></label>
       <div class="row"><button class="chip" id="tArrange" aria-pressed="false">Arrange furniture</button><button class="chip" id="tDebug" aria-pressed="false">Debug IDs</button></div>
     </div>
   </section>
@@ -180,6 +181,7 @@
     <button class="chip" id="arrL" title="Turn 15° left (Q)">⟲ 15°</button><button class="chip" id="arrR" title="Turn 15° right (E)">⟳ 15°</button><button class="chip" id="arr90">Turn 90°</button>
     <button class="chip" id="arrReset">Reset</button><button class="chip on" id="arrCopy">Copy move for Claude</button><button class="chip" id="arrDone">Done</button>
   </div>
+  <div class="row arr-var" id="arrModel" role="group" aria-label="Model" hidden></div>
   <div class="row arr-var" id="arrVar" role="group" aria-label="Configuration" hidden></div>
   <div class="row arr-all"><button class="chip on" id="arrBake" title="Write every move into the code for good (needs npm run dev)">Save to code</button><button class="chip" id="arrCopyAll">Copy all moves</button><button class="chip" id="arrResetAll">Reset all</button></div>
 </div>
