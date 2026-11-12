@@ -73,7 +73,8 @@ if (manifest.models.length) {
       console.log(`  images    test-results/models/${r.id}-plan.png, ${r.id}-3d.png`);
     }
     if (errors.length) console.log('\nPage messages:\n  ' + errors.join('\n  '));
-    if (report.length < manifest.models.length) console.log(`\n${manifest.models.length - report.length} model(s) failed to load; see the page messages above.`);
-    process.exitCode = report.every(r => r.ok) && report.length === manifest.models.length ? 0 : 1;
+    const files = manifest.models.filter(m => !m.piece).length;   // (a "piece" choice entry is a modelled piece, not a file)
+    if (report.length < files) console.log(`\n${files - report.length} model(s) failed to load; see the page messages above.`);
+    process.exitCode = report.every(r => r.ok) && report.length === files ? 0 : 1;
   } finally { if (browser) await browser.close(); server.kill(); }
 }

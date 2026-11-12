@@ -15,12 +15,20 @@ Produce **one image**: a photograph of this exact room, as if a professional int
 - **Architecture.** Same walls, ceiling, doors, closets, windows (size, position, number of panes), trim and floor.
 - **Furniture and objects.** Every piece stays where it is, at its size and in its orientation. Use the shot notes to understand what each piece really is: for example "cream corduroy La-Z-Boy power recliner" or "Babyletto Gelato 3-drawer changer dresser, honey wood".
 - **Colours.** Wall paint, wood tones, fabrics, rugs and bedding keep their colours. A sage or olive wall stays that green; a honey-wood crib stays honey wood; red bedding stays red.
-- **Light.** The time of day in the shot notes, and the direction the light comes from in the render: which windows the light comes through, which lamps are on.
+- **Light.** The time of day in the shot notes, and the direction the light comes from in the render: which windows the light comes through, which lamps are on. The notes give the camera's compass direction, where the sun is relative to the camera, and for each window of the room whether direct sun comes through it, which way the beams travel and what the sun patches fall on. Follow them exactly:
+  - Sunbeams and sun patches appear only at the windows the notes say get direct sun, travelling the stated way, with the window frame and muntins casting crisp shadow lines inside the patches. All sun shadows in the room point the same way.
+  - A window marked "no direct sun" lets in only soft, even skylight, slightly cool. Never invent a sunbeam there.
+  - A window outside the frame still lights the room from that side: brighter walls and floor toward it, shadows falling away from it.
+  - Keep the contrast real: warm, bright sun patches against cooler, softer bounced light elsewhere, with the windows' exterior readable.
 
 ## Make it real
 
-- **Materials.**
+- **Materials.** This matters most: the render's surfaces are simplified CG, and every one should become the real material at true scale. The shot notes list the materials in view (floor, walls, ceiling, trim, each piece of furniture); render each exactly as named, keeping the colour from the render.
+  - Each material's gloss follows the real thing: matte paint, fabric and rugs stay matte; satin wood and leather have a soft sheen; polished stone, lacquer, glass, mirror and metal show crisp reflections of the windows and the room.
+  - Show the micro-detail a camera would see at this distance: seams, stitching, piping, weave and pile, wood grain and board joints, grout lines, edge wear on leather, slight sag and creasing where cushions are sat on.
   - Wood floors and furniture: real grain, satin finish, natural variation between boards.
+  - Leather: grain, pores, natural creases and a soft satin sheen, slightly lighter on worn edges.
+  - Velvet and bouclé: velvet's directional pile catches the light; bouclé shows its looped yarn.
   - Painted drywall: very slight texture.
   - White trim: semi-gloss paint.
   - Fabrics: visible weave, corduroy ribs, wool rug pile.
@@ -44,7 +52,7 @@ Produce **one image**: a photograph of this exact room, as if a professional int
 
 ## Photographic style
 
-- **Camera and lens:** an architectural interior photo on a full-frame camera with a 24 mm lens, on a tripod at about 4.5 ft, with the camera level so verticals are straight.
+- **Camera and lens:** an architectural interior photo on a full-frame camera with a 20 mm wide-angle lens (rectilinear: straight lines stay straight, no fisheye bowing), on a tripod at about 4.5 ft, with the camera level so verticals are straight.
 - **Focus and settings:** f/8 with everything sharp, ISO 100, natural colour and a neutral white balance for the stated time of day.
 - **Finish:** clean, bright and true to life, like a high-end real-estate or design-magazine photo. No strong vignette and no artificial depth of field.
 

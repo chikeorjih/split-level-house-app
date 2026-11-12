@@ -148,7 +148,7 @@ test('Debug IDs point at the code that builds each element', async ({ page }) =>
     expect(r.file.startsWith('src/')).toBeTruthy();
     cache[r.file] ??= fs.readFileSync(r.file, 'utf8').split('\n');
     const text = cache[r.file][r.line - 1].slice(r.col - 1, r.col + 1);
-    expect(text, `${r.id} at ${r.file}:${r.line}:${r.col}`).toBe(want[r.kind]);
+    expect(text === 'TW' && r.kind === 'furniture' ? 'T(' : text, `${r.id} at ${r.file}:${r.line}:${r.col}`).toBe(want[r.kind]);   // (a wall piece is TW(...))
   }
 });
 
@@ -184,7 +184,7 @@ test('models in assets/models/manifest.json match their product dimensions and f
   await page.evaluate(() => setQuality('fast'));
   await page.waitForFunction(() => MODELS_READY, null, { timeout: 90_000 });
   const report = await page.evaluate(() => modelReport());
-  expect(report.map(r => r.id).sort()).toEqual(man.models.filter(m => m.enabled !== false).map(m => m.id).sort());
+  expect(report.map(r => r.id).sort()).toEqual(man.models.filter(m => m.enabled !== false && !m.piece).map(m => m.id).sort());
   // a model sized by hand (an explicit scale in the manifest) has no product dimensions to check, by choice
   const manual = new Set(man.models.filter(m => m.scale !== undefined && !m.spec).map(m => m.id));
   for (const r of report) expect(r.issues.filter(i => !(manual.has(r.id) && /no product dimensions/.test(i))), `${r.id}: run npm run model:check -- ${r.id}`).toEqual([]);

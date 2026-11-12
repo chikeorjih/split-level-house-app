@@ -8,6 +8,13 @@ function roundedGeo(w,h,d,r){r=Math.max(.01,Math.min(r,w/2-.02,h/2-.02,d/2-.02))
   s.quadraticCurveTo(x+iw,y+ih,x+iw-cr,y+ih);s.lineTo(x+cr,y+ih);s.quadraticCurveTo(x,y+ih,x,y+ih-cr);s.lineTo(x,y+cr);s.quadraticCurveTo(x,y,x+cr,y);
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.01,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:4});
   g.translate(0,0,-(d-2*r)/2);return g;}
+// a smooth rounded box (w x h x d, edge radius r, seg steps round each edge), centred: a box grid whose outer seg rows on each side
+// are pushed onto the edge radius, every normal the exact direction from the inner box, so the rounds shade smoothly (no facets)
+function softBoxGeo(w,h,d,r,seg){seg=seg||6;r=Math.max(.005,Math.min(r,w/2-.001,h/2-.001,d/2-.001));const N=2*seg+1,g=new THREE.BoxGeometry(2,2,2,N,N,N),p=g.attributes.position,nr=g.attributes.normal,
+    H=[w/2,h/2,d/2],ax=(v,a)=>{const k=Math.round((v+1)*N/2);return k<=seg?-H[a]+r*k/seg:k>=N-seg?H[a]-r*(N-k)/seg:-(H[a]-r)+(2*(H[a]-r))*(k-seg)/(N-2*seg);},o=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){const q=[ax(p.getX(i),0),ax(p.getY(i),1),ax(p.getZ(i),2)],c=q.map((v,a)=>Math.max(-(H[a]-r),Math.min(H[a]-r,v)));
+    o.set(q[0]-c[0],q[1]-c[1],q[2]-c[2]);if(o.lengthSq()<1e-12)o.set(nr.getX(i),nr.getY(i),nr.getZ(i));o.normalize();p.setXYZ(i,c[0]+o.x*r,c[1]+o.y*r,c[2]+o.z*r);nr.setXYZ(i,o.x,o.y,o.z);}
+  return g;}
 const FURN=[],LAMPS=phStamp([]),INSTS=[],INST_N={};
 function P(tag,ox,oy,oz,ry){const base=new THREE.Matrix4().makeRotationY(ry||0).setPosition(ox,oy,oz);let self;
   const addGeo=(tg,mat,geo,m)=>{const g2=(geo.index?geo.toNonIndexed():geo.clone()).applyMatrix4(m);if(self&&self._grp){g2.computeBoundingBox();self._grp.union(g2.boundingBox);}
@@ -75,9 +82,36 @@ function bookWall(p,w,h,d){const G='walnutMid',V='walnutMidV',wb=(m,x,y,z,bw,bh,
         if(kk===2){p.b('bookS4',cx,yb,-d+.45,.5,.06,.6);p.c('ceramicWhite',cx,yb+.06,-d+.45,.12,.1,.26,14);for(let j=0;j<5;j++)p.s('plantGreen',cx+.1*Math.cos(j*1.3),yb+.42+.05*(j%2),-d+.45+.1*Math.sin(j*1.3),.09);}
         else p.g(m,lathe([[0,0],[.12,0],[.18,.12],[.17,.32],[.08,.5],[.07,.62],[0,.62]].map(([a,b])=>[a,b*Math.min(1,cl/.7)])),cx,yb,-d+.45);}}}
   p.col(0,-d/2,w,d,0,h);}
-// a wet bar (as the owner's photo): walnut base with drawers and a 24" wine fridge, veined quartz top, green stacked tile, three floating
+// open shelving, after the owner's photo: honey birch plywood shelves (3/4", 10" deep) on slotted steel standards and brackets up the wall,
+// a crate end (a low front and an end panel) on most rows, staggered, the books lined up against it; under them two long open plywood
+// cabinets hung just off the floor, full of tall books, with a globe lamp and a few things on top. Back on local z 0, facing local -z.
+function openShelves(p,w,h){const G='birchPly',V='birchPlyV',M='steel',d=.85,wb=(m,x,y,z,bw,bh,bd)=>p.g(m,boxFt(bw,bh,bd),x,y+bh/2,z),ns=4,sx=i=>-w/2+.75+i*(w-1.5)/(ns-1),books=[0,1,2,3,4,5,6,7,8,9,0,2,5,9];
+  let sd=13;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,bk=()=>'bookS'+books[Math.floor(rn()*books.length)];
+  // a row of books on a shelf top yb, from x0 to x1, at most hm tall, back near zb (a lamp or plant now and then)
+  const row=(x0,x1,yb,hm,zb,dm)=>{let x=x0;while(x<x1-.08){const r=rn();
+      if(r<.04&&x1-x>.6){if(rn()<.5){p.c('ceramicWhite',x+.22,yb,zb-.3,.13,.1,.24,14);for(let j=0;j<5;j++)p.s('plantGreen',x+.22+.09*Math.cos(j*1.3),yb+.36+.04*(j%2),zb-.3+.09*Math.sin(j*1.3),.08);}
+        else{let y=yb;for(let j=0;j<3;j++){const bh=.08+rn()*.05;p.b(bk(),x+.25,y,zb-.33,.62,bh,.5);y+=bh;}}x+=.55;continue;}
+      const bt=.05+rn()*.1,bh=Math.min(hm,hm*(.62+rn()*.38)),bd=Math.min(dm,.45+rn()*.25);p.b(bk(),x+bt/2,yb,zb-.02-bd/2,bt,bh,bd);x+=bt+(rn()<.1?.02:0);}};
+  // standards (slotted steel, a dark slot down each) from the cabinets to near the top
+  const s0=2.3,s1=h-.25;for(let i=0;i<ns;i++){wb(M,sx(i),s0,-.025,.09,s1-s0,.05);p.b('black',sx(i),s0+.1,-.051,.025,s1-s0-.2,.002);}
+  // the shelves: rows on a ~1.1 ft pitch, a bracket under each at every standard, a crate end at one end (staggered)
+  const y0=3.25,n=Math.max(3,Math.floor((s1-.55-y0)/1.1)+1),pitch=(s1-.55-y0)/(n-1);
+  for(let k=0;k<n;k++){const y=y0+k*pitch,cl=Math.min(pitch,1.15)-.12;wb(G,0,y,-.03-d/2,w-.1,.0625,d);
+    for(let i=0;i<ns;i++){wb(M,sx(i),y-.3,-.03-(d-.1)/2,.025,.3,d-.12);wb(M,sx(i),y-.05,-.03-(d-.1)/2,.03,.05,d-.12);}
+    const left=k%2===0,cw=1.1+rn()*.5,ce=left?-w/2+.05:w/2-.05,cs=left?1:-1,ch=.55+rn()*.15;
+    wb(G,ce+cs*.03,y+.0625,-.03-d/2,.06,ch,d);wb(G,ce+cs*cw/2,y+.0625,-.03-d+.03,cw,ch*.75,.06);
+    const a=left?ce+.08:-w/2+.12,b=left?w/2-.12:ce-.08;row(a,b,y+.0625,cl,-.05,d-.15);}
+  // the cabinets: open plywood boxes (sides, top, bottom, back, a divider) hung 2" off the floor, books inside, things on top
+  const cy=.17,ch=2.0,cd=1.2;for(const [x0,x1] of [[-w/2+.05,-.05],[.05,w/2-.05]]){const cx=(x0+x1)/2,cw=x1-x0;
+    wb(G,cx,cy,-.03-cd/2,cw,.07,cd);wb(G,cx,cy+ch-.07,-.03-cd/2,cw,.07,cd);for(const x of [x0+.035,x1-.035,cx])wb(G,x,cy+.07,-.03-cd/2,.07,ch-.14,cd);wb(V,cx,cy+.07,-.06,cw-.1,ch-.14,.04);
+    row(x0+.1,cx-.06,cy+.07,ch-.2,-.08,cd-.15);row(cx+.06,x1-.1,cy+.07,ch-.2,-.08,cd-.15);}
+  {const yt=cy+ch;p.c('black',-2.2,yt,-.6,.6,.6,.02,28);p.c('bookS3',-2.2,yt+.02,-.6,.25,.25,.008,20);   // a record on a black tray
+    let y=yt;for(const m of ['bookS1','bookS6'])p.b(m,1.4,y,-.55,.9,.1,.65),y+=.1;p.s('ceramicWhite',1.4,y+.42,-.55,.42);   // the globe lamp on books
+    p.r('steel',3.2,yt,-.55,1.4,.6,.9,.04);p.b('black',3.2,yt+.3,-1.01,1.38,.02,.01);}   // a silver case
+  p.col(0,-.03-cd/2,w,cd,0,h);}
+// a wet bar (as the owner's photo), its wood G (walnutMid, or birchPly with the open shelving): base with drawers and a 24" wine fridge, veined quartz top, green stacked tile, three floating
 // walnut shelves with LED strips and glassware, and a tall walnut cabinet with brass pulls. Built from local x 0 (left) to w, back at z 0
-function wetBar(p,w,h){const G='walnutMid',V='walnutMidV',wb=(m,x,y,z,bw,bh,bd)=>p.g(m,boxFt(bw,bh,bd),x,y+bh/2,z),cw=w-2.1,ct=2.92,Gl='glassware',L=lathe,hc=(m,x,y,z,r,len,seg,rx,rz)=>p.c(m,x,y-len/2,z,r,r,len,seg,rx,rz);
+function wetBar(p,w,h,G){const V=G+'V',wb=(m,x,y,z,bw,bh,bd)=>p.g(m,boxFt(bw,bh,bd),x,y+bh/2,z),cw=w-2.1,ct=2.92,Gl='glassware',L=lathe,hc=(m,x,y,z,r,len,seg,rx,rz)=>p.c(m,x,y-len/2,z,r,r,len,seg,rx,rz);
   const pull=(x,y,len,vert)=>{if(vert){p.c('brass',x,y,-1.29,.03,.03,len,10);for(const s of [.1,len-.1])hc('brass',x,y+s,-1.25,.018,.09,8,Math.PI/2);}
     else{hc('brass',x,y,-1.29,.03,len,10,0,Math.PI/2);for(const s of [-1,1])hc('brass',x+s*(len/2-.1),y,-1.25,.018,.09,8,Math.PI/2);}};
   // base run: toe kick, carcass, three drawers, the wine fridge, the quartz top
@@ -151,6 +185,79 @@ function walnutTable(p,w,d){const G='walnutGrain',H=2.5,tt=1/12,lg=2.5/12,ins=1/
     p.g('walnutGrainV',roundedGeo(lg,lg,yA-gl,.025).rotateX(-Math.PI/2),x,gl+(yA-gl)/2,z);p.c('black',x,0,z,.035,.035,gl+.005,12);
     p.g(G,coveGeo(cr,at,-sx),sx*(lx-lg/2),yA-ah,sz*(oz-at/2));p.g(G,coveGeo(cr,at,-sz),sx*(ox-at/2),yA-ah,sz*(lz-lg/2),0,-Math.PI/2,0);}
   p.col(0,0,w,d,0,H);}
+// "transformer" extendable oak dining table, after the owner's photo: 45" round with the leaf out (leaf 0), 65" x 45" with its 20" leaf in
+// (leaf 20); 30" high. The top: two half-round end boards (radius 22.5") and the leaf between them, on hairline seams over a dark backer,
+// edges eased; an inset underframe; under each half a fluted drum (17" across, 48 half-round reeds) that travels with it, so leaf out the
+// two drums stand side by side, 1/2" apart. Long side along x.
+function transformerTable(p,leaf){const G='oakShelf',GV='oakShelfV',R=45/24,lf=leaf/12,L=lf+2*R,H=2.5,tt=1.1/12,sg=.004,bv=.012,yT=H-tt,fh=2/12,yF=yT-.01-fh,
+    ex=(sh,d)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:2,curveSegments:32}).rotateX(-Math.PI/2);
+  // the two end boards (half discs from the leaf's edge, or each other) and the leaf, inset by the bevel so the outline is true
+  for(const s of [-1,1]){const sh=new THREE.Shape(),x0=lf/2+sg+bv,r=R-bv;sh.moveTo(s*x0,-s*r);sh.absellipse(s*x0,0,r-bv-sg,r,-s*Math.PI/2,s*Math.PI/2,false);sh.closePath();   // (a hair shorter along x: the seam and bevel take it back)
+    p.g(G,ex(sh,tt-2*bv),0,yT+bv,0);}
+  if(lf){const sh=new THREE.Shape(),a=lf/2-sg-bv,r=R-bv;sh.moveTo(-a,-r);sh.lineTo(a,-r);sh.lineTo(a,r);sh.lineTo(-a,r);sh.closePath();p.g(G,ex(sh,tt-2*bv),0,yT+bv,0);}
+  for(const x of lf?[-lf/2,lf/2]:[0])p.b('cabGap',x,yT+.01,0,.02,tt-.03,2*R-.06);
+  // underframe: a rounded rail box set well in from the edge, a dark reveal under the top
+  p.r(GV,0,yF,0,L-1.3,fh,2*R-1.3,.04);p.b('cabGap',0,yF+fh-.005,0,L-1.4,.015,2*R-1.4);
+  // the fluted drums: a scalloped outline extruded up to the top (reeds round, grooves crisp), each on a plain recessed plinth
+  {const N=48,Rd=8.5/12,dp=.35/12,sh=new THREE.Shape(),n=N*10;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,r=Rd-dp+dp*Math.sqrt(Math.abs(Math.sin(N*a/2)));const x=r*Math.cos(a),y=r*Math.sin(a);if(k)sh.lineTo(x,y);else sh.moveTo(x,y);}
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:yT-.045,bevelEnabled:false,curveSegments:1}).rotateX(-Math.PI/2);
+    for(const s of [-1,1]){const x=s*(lf/2+Rd+.25/12);p.g(GV,geo,x,.04,0);p.c(GV,x,0,0,Rd-dp-.01,Rd-dp-.01,.045,40);}}
+  p.col(0,0,L,2*R,0,H);}
+// strapped teak bench, after the owner's photo (70" x 25.7" x 18.5"): a frame of round-edged rails on four round legs, cream webbing
+// straps wrapped over the long rails, a boxed off-white cushion on them, and at each end a low loop rail (two posts and a top rail).
+// Long side along x, +z its front (both sides look the same). (D is the frame: the rounded rails and the wrapped straps bring it to 25.7".)
+function strapBench(p){const G='birchPly',GV='birchPlyV',W=70/12,D=25/12,H=18.5/12,rh=1.75/12,rw=1.5/12,yR=11.5/12-rh,lr=1.1/12,ep=1.25/12,ex=W/2-.13,cu=17.6/12;
+  // the frame: front and back rails the full length, end rails between them (all with rounded edges)
+  for(const s of [-1,1]){p.r(G,0,yR,s*(D/2-rw/2),W,rh,rw,.035);p.r(G,s*(W/2-rw/2),yR,0,rw,rh,D-2*rw+.02,.035);}
+  // legs: round, 2.2" across, set in under the frame corners, on black glides
+  for(const sx of [-1,1])for(const sz of [-1,1]){const x=sx*(W/2-.3),z=sz*(D/2-rw/2);p.c(GV,x,.02,z,lr,lr*.92,yR+.01-.02,20);p.c('black',x,0,z,lr*.8,lr*.8,.022,14);}
+  // webbing: straps across the depth, over the long rails and wrapped down their outer faces
+  const n=13;for(let i=0;i<n;i++){const x=-ex+.2+i*(2*ex-.4)/(n-1);p.g('jogMelange',boxFt(.17,.018,D+.02,i*.31),x,yR+rh+.009,0);for(const s of [-1,1])p.g('jogMelange',boxFt(.17,rh+.02,.016,i*.31),x,yR-.01+(rh+.02)/2,s*(D/2+.005));}   // (straps in the cushion's melange; feet UVs, offset per strap)
+  // the cushion: a boxed off-white pad between the end loops
+  p.r('jogMelange',0,yR+rh+.018,0,2*ex-ep-.04,cu-(yR+rh+.018),D-.08,.1);
+  // end loops: two posts and a top rail across the depth at each end
+  for(const s of [-1,1]){const x=s*ex;for(const z of [-1,1])p.r(GV,x,yR+rh,z*(D/2-ep/2-.02),ep,H-ep-(yR+rh),ep,.03);p.r(G,x,H-ep,0,ep,ep,D-.04,.04);}
+  p.col(0,0,W,D,0,H);}
+// bouclé bench on brushed brass, after the owner's photo (55.1" x 21.3" x 22.4" with its bolster): a boxed bouclé pad 7" thick on four
+// thin brass legs joined by stretchers just under it, a 5.5" bolster lying front to back across the +x end with a bouclé strap down
+// the front. Long side along x, +z its front.
+function boucleBench(p){const W=55.1/12,D=21.3/12,H=22.4/12,br=2.75/12,ct=H-2*br,cb=ct-7/12,lr=.375/12,lx=W/2-6/12,lz=D/2-1.5/12,ys=cb-.04,B='brassBrushed',
+    rail=(x0,z0,x1,z1)=>p.g(B,rodGeo([x0,ys,z0],[x1,ys,z1],.022,10),0,0,0);
+  for(const sx of [-1,1])for(const sz of [-1,1]){p.c(B,sx*lx,.015,sz*lz,lr,lr,cb+.02-.015,14);p.c('black',sx*lx,0,sz*lz,lr*.9,lr*.9,.016,10);}
+  for(const s of [-1,1]){rail(-lx,s*lz,lx,s*lz);rail(s*lx,-lz,s*lx,lz);}
+  p.r('boucle',0,cb,0,W,ct-cb,D,.1);
+  {const bx=W/2-8/12;p.g('boucle',new THREE.CylinderGeometry(br,br,D-4/12,24).rotateX(Math.PI/2),bx,ct+br,-.05);p.s('boucle',bx,ct+br,D/2-2/12-.05,br*.98,1,1,.25);
+    p.r('boucle',bx,cb-.08,D/2+.012,.16,ct-cb+.08+br*.6,.035,.012);}
+  p.col(0,0,W,D,0,ct);}
+// upholstered oat-linen bench on two walnut slab legs, after the owner's photo (55.5" x 18.1" x 16.7"): a 7" pad with softly rounded
+// edges; each slab (1.6" thick, the bench's full depth) rises into the pad so its round-topped front and back edges show in slots.
+function slabBench(p){const W=55.5/12,D=18.1/12,H=16.7/12,cb=H-7/12,t=1.6/12,lx=W/2-9.5/12,sh=H-2/12;
+  p.g('linenOat',softBoxGeo(W,H-cb,D,.2,8),0,cb+(H-cb)/2,0);   // (smooth rounds: softBoxGeo, not the faceted roundedGeo)
+  for(const s of [-1,1]){p.g('walnutWarmV',softBoxGeo(t,sh-.02,D+.012,.065,5),s*lx,.02+(sh-.02)/2,0);for(const z of [-1,1])p.c('black',s*lx,0,z*(D/2-.12),.03,.03,.022,10);}
+  p.col(0,0,W,D,0,H);}
+// olive leather bolster bench on a walnut tray, after the owner's photo (60.5" x 19.5" x 18.5"): twelve 5" bolsters lying front to back
+// side by side on a 1.25" walnut platform (17.5" deep, so the bolster ends overhang it), on six square legs that flare at the top.
+function bolsterBench(p){const W=60.5/12,D=19.5/12,H=18.5/12,n=12,r=W/n/2,ft=H-2*r,th=1.25/12,Wf=W-.5/12,Df=17.5/12,L=D-2*r*.3;
+  p.r('walnutMid',0,ft-th,0,Wf,th,Df,.035);
+  {const a=.7/12,f=1.9/12,hl=ft-th,hf=3.2/12,t=1.3/12,s=new THREE.Shape();s.moveTo(-a,0);s.lineTo(a,0);s.lineTo(a,hl-hf);s.quadraticCurveTo(a,hl-.02,f,hl);s.lineTo(-f,hl);s.quadraticCurveTo(-a,hl-.02,-a,hl-hf);s.closePath();
+    const lg=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:8}).translate(0,0,-t/2);
+    for(const x of [-(Wf/2-4.5/12),0,Wf/2-4.5/12])for(const z of [-1,1]){p.g('walnutMidV',lg,x,0,z*(Df/2-1.3/12));p.c('black',x,0,z*(Df/2-1.3/12),.025,.025,.015,8);}}
+  for(let i=0;i<n;i++){const x=-W/2+r+i*2*r;p.g('leatherOlive',new THREE.CylinderGeometry(r*.97,r*.97,L,24).rotateX(Math.PI/2),x,ft+r,0);
+    for(const z of [-1,1])p.s('leatherOlive',x,ft+r,z*L/2,r*.97,1,1,.3);}
+  p.col(0,0,W,D,0,H);}
+// a scalloped rug top (the braided jute one): W x D feet, nx scallops along x and nz along z, each just over a half circle, h thick; its
+// bottom at 0. Every edge point is pushed in by the scallop's depth there, so the corners meet in a cusp. UVs 0-1 over the bounds.
+// Built by hand with explicit normals (a flat top all facing up, a side band facing out): ExtrudeGeometry's computed normals came out
+// zero on the sliver triangles along the curves, and a zero normal turns to NaN in the AO and bloom passes (black blocks along the edge).
+function scallopRugGeo(W,D,nx,nz,h){const pts=[],edge=(x0,z0,dx,dz,L,n)=>{const a=L/n/2,R=a*1.04,m=Math.max(8,n*14);
+    for(let k=0;k<m;k++){const s=k/m*L,u=s%(2*a)-a,dep=R-Math.sqrt(Math.max(0,R*R-u*u)),p=[x0+dx*s-dz*dep,z0+dz*s+dx*dep],q=pts[pts.length-1];if(!q||Math.hypot(p[0]-q[0],p[1]-q[1])>1e-4)pts.push(p);}};
+  edge(-W/2,-D/2,1,0,W,nx);edge(W/2,-D/2,0,1,D,nz);edge(W/2,D/2,-1,0,W,nx);edge(-W/2,D/2,0,-1,D,nz);
+  const top=new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)))).rotateX(-Math.PI/2).translate(0,h,0).toNonIndexed(),tp=top.attributes.position.array;
+  const P=[...tp],N=[],UV=[];for(let k=0;k<tp.length;k+=3){N.push(0,1,0);UV.push((tp[k]+W/2)/W,(D/2-tp[k+2])/D);}
+  // the side band: one quad per edge segment, facing out (the loop runs with the rug's inside on its left, so out is (dz,-dx))
+  for(let k=0;k<pts.length;k++){const [x0,z0]=pts[k],[x1,z1]=pts[(k+1)%pts.length],l=Math.hypot(x1-x0,z1-z0)||1,ox=(z1-z0)/l,oz=-(x1-x0)/l,u0=(x0+W/2)/W,v0=(D/2-z0)/D,u1=(x1+W/2)/W,v1=(D/2-z1)/D;
+    for(const [x,y,z,u,v] of [[x0,0,z0,u0,v0],[x1,h,z1,u1,v1],[x1,0,z1,u1,v1],[x0,0,z0,u0,v0],[x0,h,z0,u0,v0],[x1,h,z1,u1,v1]]){P.push(x,y,z);N.push(ox,0,oz);UV.push(u,v);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));top.dispose();return g;}
 // walnut sideboard, after the owner's photo (67" x 15.5" x 31.5"): a top overhanging 1/2" over the carcass, a recessed plinth, four doors
 // (12.7") in two pairs either side of three equal drawers (15.2"), every front on a hairline reveal over a dark backer; across each pair
 // of doors a fluted arch (half-round reeds about 1/2" apart, cut to a circle), and black finger-tab pulls on the drawers. Front +z.
@@ -168,15 +275,20 @@ function walnutSideboard(p){const G='walnutWarm',GV='walnutWarmV',W=67/12,D=15.5
   const dh=(hF-2*gap)/3;for(let k=0;k<3;k++){const yb=y0+k*(dh+gap);p.g(GV,boxFt(dr-2*gap,dh,ft,k*.45),0,yb+dh/2,zM);
     p.b('black',0,yb+dh-.04,zF+ft,.25,.03,.035);p.b('black',0,yb+dh-.012,zF+ft+.02,.25,.012,.02);}
   p.col(0,0,W,D,0,H);}
-// shelving hung from the ceiling, after the owner's photo: three white-oak shelves on two hammered black steel straps, each a hanging strap
-// from a ceiling flange in front of the shelves (bolted to each) and a slotted strap on the wall behind. Front +z, back against the wall.
-function hangingShelves(p,w,d,ys,ceil){const I='ironHammered',sx=23/12,bw=2.5/12,bt=.031,st=1.75/12,yb=ys[0]-st/2-.08;
-  for(const y of ys)p.g('oakShelf',boxFt(w,st,d,y*.7),0,y,0);
+// shelving hung from the ceiling, after the owner's photo: three 1/2" glass shelves (green edges) on two brushed brass rods, each hung from
+// a ceiling flange near the shelves' front; at each shelf a brass clamp holds the glass and an arm under it runs back to a round wall flange.
+// Shelf tops stay 7/8" above ys (the decor and the plant model sit there). Front +z, back against the wall.
+function hangingShelves(p,w,d,ys,ceil){const B='brassBrushed',sx=23/12,gt=.5/12,rr=.04,zr=d/2-.14,yb=ys[0]+1.75/24-gt-.22,e=.006,
+    cyl=(r,h,ax)=>{const g=new THREE.CylinderGeometry(r,r,h,r<.03?8:16);return ax==='z'?g.rotateX(Math.PI/2):g;};
+  for(const y of ys){const yc=y+1.75/24-gt/2;p.g('shelfGlass',boxFt(w-2*e,gt*.9,d-e),0,yc,-e/2);
+    p.g('shelfGlassEdge',boxFt(w,gt,e),0,yc,d/2-e/2);for(const s of [-1,1])p.g('shelfGlassEdge',boxFt(e,gt,d-e),s*(w/2-e/2),yc,-e/2);}
   for(const s of [-1,1]){const x=s*sx;
-    p.g(I,boxFt(bw,ceil-yb,bt),x,(ceil+yb)/2,d/2+bt/2+.004);p.g(I,boxFt(.26,.03,.26),x,ceil-.015,d/2+bt/2);
-    p.g(I,boxFt(bw,ceil-.3-yb,bt),x,(ceil-.3+yb)/2,-d/2-bt/2);
-    for(let y=yb+.3;y<ceil-.5;y+=.35)p.b('cabGap',x,y,-d/2+.001,.04,.16,.004);
-    for(const y of ys)for(const z of [d/2+bt+.004,-d/2-bt])p.g(I,new THREE.CylinderGeometry(.022,.022,.012,10).rotateX(Math.PI/2),x,y,z+(z>0?.006:-.006));}}
+    p.g(B,cyl(rr,ceil-yb),x,(ceil+yb)/2,zr);p.g(B,cyl(.2,.035),x,ceil-.018,zr);p.g(B,cyl(.065,.22),x,ceil-.145,zr);p.g(B,cyl(.05,.05),x,yb-.02,zr);
+    for(const y of ys){const yc=y+1.75/24-gt/2,ya=yc-gt/2-.045;
+      p.g(B,cyl(.075,.24,'z'),x,yc,zr);for(const z of [zr-.125,zr+.125])p.g(B,cyl(.082,.012,'z'),x,yc,z);
+      p.g(B,cyl(.035,zr+d/2,'z'),x,ya,(zr-d/2)/2);p.g(B,cyl(.07,.13,'z'),x,ya,zr-.1);
+      p.g(B,cyl(.17,.03,'z'),x,ya,-d/2+.015);p.g(B,cyl(.06,.09,'z'),x,ya,-d/2+.075);
+      for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]])p.g('cabGap',cyl(.016,.004,'z'),x+a*.115,ya+b*.115,-d/2+.031);}}}
 // styling for the hanging shelves, in their own frame (shelf tops 7/8" above ys), kept inside the straps: on the bottom shelf a green wine
 // bottle, an amber bottle and a clear corked one, and four tumblers; on the middle one a decanter of whisky with a brass stopper and four
 // wine glasses; on the top one two small vases (the plant beside them is the owner's model, plant-dining-shelf in the models manifest)
@@ -277,6 +389,18 @@ function wickerPendant(tag,x,z,yc,yb,d){const R=d/2,sq=.94,cy=yb+R*sq,p=P(tag,x,
   for(const [th,tb] of [[t0,.018],[t1,.026]])p.g('rattanHang',new THREE.TorusGeometry(R*Math.sin(th),tb,6,48).rotateX(Math.PI/2),0,cy+R*sq*Math.cos(th),0);
   const top=cy+R*sq*Math.cos(t0);p.c('blackHang',0,yc-.04,0,.25,.25,.04,24);p.c('blackHang',0,top,0,.009,.009,yc-.04-top,6);
   p.c('blackHang',0,cy+.08,0,.045,.05,top-cy-.08+.02,12);p.s('lightHang',0,cy-.02,0,.1,1,1.25,1);}
+// paper saucer pendant, after the owner's photo (a Nelson-style saucer bubble lamp): a flat lens-shaped shade of glowing paper, d wide and
+// h tall, nearly closed top and bottom, over 36 straight meridian ribs from the bottom opening to the top, hung on a white stem from a white
+// round canopy; yb is the shade's bottom
+function paperSaucer(tag,x,z,yc,yb,d,h){const R=d/2,hh=h/2,cy=yb+hh,p=P(tag,x,0,z,0),rr=y=>R*Math.pow(Math.max(0,1-Math.pow(Math.abs(y)/hh,1.6)),.6);
+  LAMPS.push({v:new THREE.Vector3(x,cy,z),k:'chandelier'});
+  const yB=-hh*.97,yT=hh*.985,prof=[];for(let i=0;i<=40;i++){const y=yB+(yT-yB)*i/40;prof.push([rr(y),y]);}p.g('shadeHang',lathe(prof,72),0,cy,0);
+  for(let k=0;k<36;k++){const ph=k*2*Math.PI/36,pts=[];
+    for(let i=0;i<=40;i++){const y=yB+(yT-yB)*i/40,r=rr(y)+.005;pts.push(new THREE.Vector3(r*Math.cos(ph),cy+y,r*Math.sin(ph)));}
+    p.g('ribHang',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.0035,4),0,0,0);}
+  for(const [y,tb] of [[yB,.01],[yT,.008]])p.g('ribHang',new THREE.TorusGeometry(rr(y),tb,6,48).rotateX(Math.PI/2),0,cy+y,0);
+  const top=cy+yT;p.c('whiteHang',0,yc-.06,0,.3,.3,.06,32);p.c('whiteHang',0,top,0,.022,.022,yc-.06-top,10);p.c('whiteHang',0,top-.03,0,.05,.06,.05,16);
+  p.c('blackHang',0,cy-.05,0,.035,.035,.15,10);p.s('lightHang',0,cy-.1,0,.11,1,1.2,1);}
 function flushDrum(tag,x,z,yc,r){LAMPS.push({v:new THREE.Vector3(x,yc-1,z),k:'ceiling'});const p=P(tag,x,0,z,0);p.c('black',0,yc-.5,0,r,r,.45,28);p.c('shade',0,yc-.52,0,r-.04,r-.04,.04,28);p.c('black',0,yc-.06,0,.2,.2,.06,12);}
 // 52" hugger ceiling fan with a light kit (upper-floor bedrooms): bronze canopy and motor, four bronze paddle blades pitched 12 degrees,
 // and a frosted dome underneath that lights the room
@@ -326,6 +450,14 @@ function vanity(p,w,d,o){o=o||{};const m=o.mat||'cab',sinks=o.sinks||1;p.b(m,0,.
     for(const s of [-.25,.25])p.b(o.tap||'brass',x+s*ww*.6,1.6,d/2+.03,.05,.4,.05);}
   for(let i=0;i<sinks*2;i++)p.b(m,-w/2+(i+.5)*w/(sinks*2),.45,d/2+.005,w/(sinks*2)-.06,2.2,.02);
   p.col(0,0,w,d,0,2.9);}
+// an asymmetric pebble mirror in a thin satin-gold tube frame, after the owner's photo: w x h feet, centred on the piece's origin, its back on the wall
+// plane z, facing +z; flip mirrors the outline left to right. The outline is a closed Catmull-Rom curve through traced points (u,v in -1..1).
+function pebbleMirror(p,w,h,flip){const f=flip?-1:1,r=.85/24,
+    pts=[[-.32,.99],[.45,.86],[.84,.48],[.99,-.01],[.92,-.6],[.53,-.91],[-.23,-.99],[-.84,-.84],[-.99,-.4],[-.92,.12],[-.73,.61],[-.53,.9]],
+    cv=new THREE.CatmullRomCurve3(pts.map(([u,v])=>new THREE.Vector3(f*u*(w/2-r),v*(h/2-r),0)),true,'centripetal'),
+    sp=cv.getSpacedPoints(160);let s=new THREE.Shape(sp.map(q=>new THREE.Vector2(q.x,q.y)));
+  p.g('gold',new THREE.TubeGeometry(cv,240,r,10,true),0,0,r+.01);
+  p.g('mirror',new THREE.ShapeGeometry(s,1),0,0,r*.7+.01);p.g('black',new THREE.ShapeGeometry(s,1),0,0,.008);}
 function bathMirror(tag,x,y,z,ry,w,h){const p=P(tag,x,y,z,ry);p.r('blackMetal',0,-h/2,.03,w,h,.08,.03);p.b('mirror',0,-h/2+.06,.06,w-.12,h-.12,.02);}
 function tub(tag,x0,x1,z0,z1,y){box(tag,'porcelain',x0,x1,y,y+1.7,z0,z0+.3);box(tag,'porcelain',x0,x1,y,y+1.7,z1-.3,z1);
   box(tag,'porcelain',x0,x0+.35,y,y+1.7,z0,z1);box(tag,'porcelain',x1-.35,x1,y,y+1.7,z0,z1);box(tag,'porcelain',x0,x1,y,y+.5,z0,z1);
@@ -355,6 +487,24 @@ function superBox(w,h,d,e,ez,pinch,seg,feet){const g=new THREE.SphereGeometry(1,
     if(pinch)Z*=Math.max(.2,1-pinch*Math.pow(Math.abs(X),3)*Math.pow(Math.abs(Y),3)-pinch*.3*(Math.pow(Math.abs(X),8)+Math.pow(Math.abs(Y),8)));
     p.setXYZ(i,X*w/2,Y*h/2,Z*d/2);if(feet)uv.setXY(i,X*w/2+Z*d/4,Y*h/2);else uv.setXY(i,X*.5+.5,Y*.5+.5);}
   g.computeVertexNormals();return g;}
+// a fluffed throw pillow, w x h feet across its face and t thick at the centre (face toward +z), centred: a front and a back surface meeting in a
+// seam; full and round in the middle, thinning to pointed corners, the sides drawn in a little, and a soft karate-chop dent at the top centre.
+// Grid rows bunch toward the edges (sine spacing) and normals come from the indexed surfaces, so it shades smoothly with no facets.
+function pillowGeo(w,h,t,o){o=o||{};const N=56,c=o.draw??.07,chop=o.chop??.13,P=[],U=[],I=[],sp=s=>Math.sin(s*Math.PI/2);
+  for(const side of [1,-1]){const b=P.length/3;
+    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const u=sp(-1+2*i/N),v=sp(-1+2*j/N),dent=chop*Math.exp(-u*u/.05)*Math.pow(Math.max(0,v),4);
+      let x=u*w/2*(1-c*(1-v*v)),y=v*h/2*(1-c*(1-u*u))-dent*h/2,z=side*t/2*Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.42)*(1-.45*dent/Math.max(chop,1e-6)*Math.max(0,v));
+      P.push(x,y,z);U.push((u+1)/2,(v+1)/2);}
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=b/1+j*(N+1)+i,b2=a+1,c2=a+N+1,d=c2+1;if(side>0)I.push(a,b2,d,a,d,c2);else I.push(a,d,b2,a,c2,d);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  // the seam: front and back rows meet at the same points, so give both the averaged (outward) normal there
+  const Q=g.attributes.position,Nn=g.attributes.normal,M=(N+1)*(N+1);for(let k=0;k<M;k++){const j=Math.floor(k/(N+1)),i=k%(N+1);if(i&&i<N&&j&&j<N)continue;
+    let x=Nn.getX(k)+Nn.getX(k+M),y=Nn.getY(k)+Nn.getY(k+M),z=Nn.getZ(k)+Nn.getZ(k+M),l=Math.hypot(x,y,z);
+    // (two corners touch only one sliver triangle, whose area rounds to zero: a zero normal turns to NaN in the AO and bloom passes, black blocks,
+    // so any normal that comes out short takes the edge's outward direction instead)
+    if(l<.5){x=Q.getX(k)/(w/2);y=Q.getY(k)/(h/2);z=0;l=Math.hypot(x,y)||1;}Nn.setXYZ(k,x/l,y/l,z/l);Nn.setXYZ(k+M,x/l,y/l,z/l);}
+  for(let k=0;k<Nn.count;k++)if(!(Math.hypot(Nn.getX(k),Nn.getY(k),Nn.getZ(k))>.5))Nn.setXYZ(k,0,0,k<M?1:-1);   // (a last guard: never a zero or NaN normal)
+  return g;}
 function rotE(ry,lean,roll){const m=new THREE.Matrix4().makeRotationY(ry||0).multiply(new THREE.Matrix4().makeRotationX(lean||0)).multiply(new THREE.Matrix4().makeRotationZ(roll||0));const e=new THREE.Euler().setFromRotationMatrix(m);return [e.x,e.y,e.z];}
 function throwGeo(prof,width,amp,seed){const pts=[];for(let i=0;i<prof.length-1;i++){const [z0,y0]=prof[i],[z1,y1]=prof[i+1],n=Math.max(1,Math.ceil(Math.hypot(z1-z0,y1-y0)/.07));for(let k=0;k<n;k++)pts.push([z0+(z1-z0)*k/n,y0+(y1-y0)*k/n]);}pts.push(prof[prof.length-1]);
   const M=Math.ceil(width/.07)+1,N=pts.length,P=[],U=[],I=[];let s=0;
@@ -376,6 +526,9 @@ function buildFurniture(){
   const e1=E[1],e2=E[2],e3=E[3],e4=E[4];
   const T=(tag,x,y,z,ry,name)=>{const p=P(tag,x,y,z,ry);p._tag=tag;p._grp=new THREE.Box3();FURN.push(p._grp);const h=here();p._owner={key:'FU@'+locKey(h),kind:'furniture',fn:'T',loc:h,label:name||''};
     const k=p._owner.key;INST_N[k]=(INST_N[k]||0)+1;p._inst={key:k+'#'+INST_N[k],n:INST_N[k],okey:k,tag:phTag(tag),ph:PH,buckets:new Map(),cols:[],lights:[],grp:p._grp,dx:0,dz:0,ry:0,ry0:ry||0,ox:x,oz:z};INSTS.push(p._inst);return p;};
+  // a wall-mounted piece (mirrors, art): built like T, its origin y the height it hangs at and rw a turn in the wall's plane (radians, counterclockwise as seen
+  // from the room); Arrange slides it on the wall (x, y and z along the wall) and turns it about the wall's normal (local +z turned by ry) instead of on the floor
+  const TW=(tag,x,y,z,ry,name,rw)=>{const p=T(tag,x,y,z,ry,name);Object.assign(p._inst,{wall:true,oy:y,rw0:rw||0,rw:0,dy:0});return p;};
   // ================= FAMILY ROOM (level 2), styled after the reference photo =================
   const SB=(p,mat,x,y,z,w,h,d,e,ez,o)=>{o=o||{};const [rx,ry,rz]=o.rot||[o.rx||0,0,0];p.g(mat,superBox(w,h,d,e,ez,o.pinch||0,o.seg||26,o.unit?false:true),x,y,z,rx,ry,rz);};
   const pillowAt=(p,mat,x,y,z,ry,s,lean,roll)=>SB(p,mat,x,y,z,s,s,.5,.38,.85,{pinch:.6,seg:30,unit:/Stripe|Chevron/.test(mat),rot:rotE(ry,lean,roll)});
@@ -443,27 +596,43 @@ function buildFurniture(){
   // ================= BATH (level 2): vanity, toilet, shower =================
   {const p=T('2',17.55,e2,25.4,-Math.PI/2);p._tag='2';vanity(p,2.6,1.8,{mat:'doorWhite',tap:'steel'});}
   bathMirror('2',18.25,e2+7.0,25.4,-Math.PI/2,2.0,2.6);
-  {const p=T('2',17.55,e2,27.9,-Math.PI/2);toilet(p);}
+  {const p=T('2',17.72,e2,27.82,-Math.PI/2);toilet(p);}
   showerTileWalls('2',[[13.85,18.25,31.18,31.28],[13.85,13.95,29.0,31.3],[18.15,18.25,29.0,31.3]],e2,e2+7.2);
   box('2','showerTile',13.9,18.2,e2,e2+.12,29.1,31.25);glassPanel('2','x',29.15,13.9,15.6,e2+.15,e2+6.9);
   showerHead('2',16,e2+6.6,31.05,0,-1);
   // ================= MAIN LEVEL: living room =================
-  {const p=T('3',22.4,e3,6.4,0,'living room rug');p.b('rugAbstract',0,0,0,13.5,.04,9.5);}   // 13'6" x 9'6", the owner's photo (rugAbstract)
+  {const p=T('3',22.82,e3,5.73,0,'living room rug');p.b('rugAbstract',0,0,0,13.5,.04,9.5);}   // 13'6" x 9'6", the owner's photo (rugAbstract)
+  // the owner's other rugs for this spot, switched with the abstract one by Arrange mode's Model chips (manifest choice "living-rug"):
+  // Ruggable Lumi Grid 8x10, West Elm Pierce & Ward Deco Border 9x12, Flowing Lines 9x12, Leni about 8x13 (sizes from the photos' proportions)
+  {const p=T('3',22.73,e3,6.23,-0.0175,'living rug, Lumi grid');p.b('rugLumi',0,0,0,10,.04,8);}
+  {const p=T('3',22.9,e3,6.57,3.1242,'living rug, Deco border');p.b('rugDeco',0,0,0,12,.04,9);}
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Flowing lines');p.b('rugFlow',0,0,0,12,.04,9);}
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Leni stripe');p.b('rugLeni',0,0,0,13,.04,8);}
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Kilim triangles');p.b('rugTri',0,0,0,10,.04,8);}   // flat-weave kilim of rust, taupe and sky-blue triangles on cream, 8x10 (photo proportions)
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Rust check');p.b('rugCheck',0,0,0,10,.04,8);}   // flat-weave check of rust squares in a cream and taupe grid with charcoal crossings, 8x10 (photo proportions)
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Green blocks');p.b('rugGreen',0,0,0,12,.04,9);}   // hand-knotted overlapping blocks of sage, moss and olive green, 9x12 (the owner's size)
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Brick carve');p.b('rugBrick',0,0,0,12,.05,9);}   // rust pile carved in a brick-bond pattern, 9x12 (relief from the photo)
+  {const p=T('3',22.65,e3,5.65,0,'living rug, Scallop jute');p.g('rugScallop',scallopRugGeo(12,9,15,12,.04),0,0,0);}   // braided olive jute with a scalloped edge (15 x 12 scallops, as the photo), 9x12
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Dash stripe');p.b('rugDash',0,0,0,12,.05,9);}   // sand pile with carved dashes between thin stripes, 9x12 (relief from the photo)
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Gold line');p.b('rugGold',0,0,0,12,.04,9);}   // terracotta flatweave with fine gold lines across the centre and mauve blocks at the ends, 9x12 (texture redrawn after the owner's photo)
+  {const p=T('3',22.4,e3,6.4,0,'living rug, Cell lines');p.b('rugCell',0,0,0,12,.05,9);}{const p=T('3',22.4,e3,6.4,0,'living rug, Arc moon');p.b('rugArc',0,0,0,12,.04,9);}   // ivory pile with carved rust cell lines; ivory with navy arcs, a navy half-moon and two rust dots; both 9x12 from the owner's photos
+  {const p=T('3',22.05,e3,.3+.2+25.7/24,0,'window bench');strapBench(p);}   // under the living room window (centred on it, 2.4" off the wall, clear of the stool); the swivel chairs stand in front
+  {const p=T('3',22.05,e3,.5+21.3/24,0,'window bench, boucle');boucleBench(p);}{const p=T('3',22.05,e3,.5+18.1/24,0,'window bench, linen slab');slabBench(p);}{const p=T('3',22.05,e3,.5+19.5/24,0,'window bench, bolster');bolsterBench(p);}   // the other window benches (manifest choice window-bench), 2.4" off the wall
+  {const p=TW('3',28.4,4.55,.3,0,'pebble mirror, right',0);pebbleMirror(p,27/12,66/12,true);}   // pebble mirror (27" x 66", gold) right of the living room window (the left one was removed), 1.5" past its casings (the left one 1.5" from the corner), tops level with its head; TW: Arrange slides them on the wall and turns them in its plane
   {const p=T('3',15.9,e3,11.4,2.23,'satellite floor lamp');satelliteLamp(p,20*Math.PI/180);}
   // over the sofa, on wall W10 (living-side face x 14.45): the owner's ibex print, 48" tall and 66.5" wide (its image's 1.386 ratio), in a
   // thin oak frame, its bottom 3" over the sofa's 38.7" back (top about 6" under the 8 ft ceiling), centred on the sofa
-  {const h=4,w=h*1.3863,p=P('3',14.47,e3+38.7/12+3/12+h/2,6.58,Math.PI/2);p.b('oakLight',0,-h/2-.05,.04,w+.1,h+.1,.12);p.b('artIbex',0,-h/2,.105,w,h,.01);}
-  art('3',29.6,e3+5.6,0.32,0,1.3,1.6,'artLandscape','gold');
-  rod('3',16.3,27.8,'x',0.62,7.65);drape('3',16.4,17.9,'x',0.62,0.05,7.6);drape('3',26.2,27.7,'x',0.62,0.05,7.6);
+  {const h=4,w=h*684/460,p=P('3',14.47,e3+38.7/12+3/12+h/2,6.58,Math.PI/2);p.b('oakLight',0,-h/2-.05,.04,w+.1,h+.1,.12);p.b('artArches',0,-h/2,.105,w,h,.01);}   // the abstract arches print over the sofa (71.4" x 48", owner's image; it replaced the ibex print)
   // ================= dining =================
   {const p=T('3',37.6,e3,5.4,0,'dining rug');p.b('rugDining',0,0,0,10.2,.04,7.6);}
   {const p=T('3',37.6,e3,5.4,0,'walnut dining table');walnutTable(p,5,3);}   // 60" x 36", the owner's photo
+  {const p=T('3',37.6,e3,5.4,0,'transformer dining table');transformerTable(p,20);}   // 65" x 45", its leaf in; the default dining-table choice (manifest dining-table-transformer)
+  {const p=T('3',37.6,e3,5.4,0,'transformer round table');transformerTable(p,0);}   // the same table leaf out, 45" round (manifest dining-table-transformer-round)
   // on wall W48 (z 10.6; face 10.35): the sideboard just in front of the chair rail (which stands 0.08 ft off the wall at 31-34"), clear of
   // the plant in the north-east corner, and the hanging shelves centred over it
   {const p=T('3',38.44,e3,10.26-15.5/24,Math.PI,'walnut sideboard');walnutSideboard(p);}
   {const p=T('3',38.44,e3,10.32-11/24,Math.PI,'hanging shelves');hangingShelves(p,5,11/12,[4.4,5.6,6.8],CEIL[3]-e3);shelfDecor(p,[4.4,5.6,6.8]);}
-  wickerPendant('3',37.6,5.4,CEIL[3],e3+2.5+32/12,2);   // 24" rattan globe, its bottom 32" over the walnut table (the brass chandelier before)
-  rod('3',33.4,40.7,'x',0.62,7.65);drape('3',33.5,35.0,'x',0.62,0.05,7.6);drape('3',39.1,40.6,'x',0.62,0.05,7.6);
+  paperSaucer('3',37.6,5.4,CEIL[3],e3+2.5+32/12,26/12,10/12);   // 26" x 10" saucer bubble lamp, its bottom 32" over the walnut table (the rattan globe and the brass chandelier before)
   // ================= kitchen =================
   const ct=e3+3.0;
   // cabinet fronts, after the listing photo: flat slab doors and drawers with even reveals over a dark backer, brass bar pulls on
@@ -580,10 +749,10 @@ function buildFurniture(){
   {const p=T('2',-11.4,e2,3.7,0,'four-seasons rug');p.b('rugLiving',0,0,0,9,.04,7);}
   {const p=T('2',-18.6,e2,8.6,0,'reading nook rug');p.c('rugTeddy',0,0,0,2.5,2.5,.035,48);}   // a 5' round rug under the recliner and ottoman
   {const p=T('2',-11.4,e2,7.5,Math.PI,'four-seasons sofa');sofa(p,8.2,3.0,{mat:'fabricGrey',pillows:['pillowBlue','pillowOchre','pillowCream']});}
-  {const p=T('2',-14.3,e2,0.4,.25);loungeChair(p,'fabricCream');} {const p=T('2',-8.5,e2,0.4,-.25);loungeChair(p,'fabricCream');}
+  {const p=T('2',-14.3,e2,0.4,.25,'four-seasons armchair 1');loungeChair(p,'fabricCream');} {const p=T('2',-8.5,e2,0.4,-.25,'four-seasons armchair 2');loungeChair(p,'fabricCream');}   // (each also offers the living room's chair models: manifest choices fs-chair-1 and -2)
   // along the suite wall (W76, both plans): a floor-to-ceiling walnut bookcase on the west 60% with an Eames-style lounge chair and
-  // ottoman as a reading nook, and a wet bar (wine fridge, no sink) on the rest, up to the gallery
-  {const h=addRoofY(11.5)-.45-e2+.02;bookWall(P('2',-16.3,e2,12.7,0),9.8,h,1.17);wetBar(P('2',-11.4,e2,12.7,0),6.5,h);}
+  // ottoman as a reading nook (or open shelving: manifest choice fs-bookcase), and a wet bar (wine fridge, no sink; walnut, or birch plywood with the open shelving) on the rest, up to the gallery
+  {const h=addRoofY(11.5)-.45-e2+.02;{const p=T('2',-16.3,e2,12.7,0,'four-seasons bookcase');bookWall(p,9.8,h,1.17);}{const p=T('2',-16.3,e2,12.7,0,'four-seasons open shelving');openShelves(p,9.8,h);}{const p=T('2',-11.4,e2,12.7,0,'four-seasons wet bar');wetBar(p,6.5,h,'walnutMid');}{const p=T('2',-11.4,e2,12.7,0,'four-seasons wet bar, birch');wetBar(p,6.5,h,'birchPly');}}   // (one wet bar shows: birch with the open shelving, walnut otherwise; manifest fs-bookcase hidePieces)
   {const p=T('2',-19.1,e2,9.3,Math.PI-.35,'reading lounge chair');eamesLounge(p);} {const p=T('2',-18.28,e2,7.05,Math.PI-.35,'lounge ottoman');eamesOttoman(p);}
   // ---------- plan 1: the suite (entry, walk-in closet, primary bedroom and bath) ----------
   PH='1';

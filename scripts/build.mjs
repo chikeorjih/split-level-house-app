@@ -39,8 +39,9 @@ html = html.slice(0, first) + '<script type="text/plain" id="app-src">\n' + code
 const manPath = path.join(root, 'assets/models/manifest.json');
 if (fs.existsSync(manPath)) {
   const man = JSON.parse(fs.readFileSync(manPath, 'utf8')), files = {};let bytes = 0;
-  man.models = (man.models || []).filter(m => m.enabled !== false);
+  man.models = (man.models || []).filter(m => m.enabled !== false && m.publish !== false);   // (publish false: dev app only, to keep the page under 16 MB)
   for (const m of man.models) {
+    if (m.piece) continue;   // (a modelled piece standing as a choice: no file)
     if (!/\.glb$/i.test(m.file)) { console.warn(`Model "${m.id}" is ${m.file}; only .glb files can be embedded, so the published build leaves it out.`); continue; }
     const buf = fs.readFileSync(path.join(root, 'assets/models', m.file));bytes += buf.length;
     files[m.file] = 'data:model/gltf-binary;base64,' + buf.toString('base64');

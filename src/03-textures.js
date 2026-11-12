@@ -253,6 +253,7 @@ function makeMaterials(){
   MAT.oak=std({map:oakTex(),roughness:.55});MAT.laminate=std({map:oakTex(),color:0xf0f2b4,roughness:.5});   // the lower level's floors (Poly Haven Laminate Floor, tinted yellower by the colour)
   MAT.wall=std({color:0xd9d8d3,roughness:.92});            // light warm grey, as in living/family/kitchen photos
   MAT.wallCream=std({color:0xf0e7d3,roughness:.92});       // light cream paint: the family room's walls (paint layers in 02-spec.js)
+  MAT.wallGreige=std({color:0xada69b,roughness:.92});      // greige paint (15% darker than the first 0xcbc3b6): the living room's walls (paint layers in 02-spec.js)
   MAT.charcoal=std({color:0x4a4e53,roughness:.9});          // dining room walls
   MAT.charcoalTrim=std({color:0x4a4e53,roughness:.5});      // their chair rail, the same paint in satin
   MAT.ceiling=std({color:0xf5f4f0,roughness:.95});
@@ -308,6 +309,10 @@ function makeMaterials(){
   MAT.black=std({color:0x1e1f21,roughness:.5});
   MAT.blackMetal=std({color:0x222325,metalness:.6,roughness:.4});
   MAT.brass=std({color:0xb48b4c,metalness:.8,roughness:.32});
+  // the dining shelves, after the owner's photo: brushed brass rods and clear tempered glass with its green edge
+  MAT.brassBrushed=std({map:brushedTex(),color:0xd2ac68,metalness:.85,roughness:.34});
+  MAT.shelfGlass=std({color:0xbfd8cc,transparent:true,opacity:.2,roughness:.03,metalness:0,depthWrite:false});
+  MAT.shelfGlassEdge=std({color:0x3f8466,transparent:true,opacity:.8,roughness:.05,metalness:0,depthWrite:false});
   // tableware glass (the dining shelves): clearer than the window glass so tumblers and stemware read; bottle glass in green and amber
   MAT.glassware=std({color:0xe4ecea,transparent:true,opacity:.24,roughness:.04,metalness:0,depthWrite:false});
   MAT.bottleGreen=std({color:0x1d4a2c,transparent:true,opacity:.78,roughness:.06,metalness:0,depthWrite:false});
@@ -343,7 +348,9 @@ function makeMaterials(){
     const S=TX(256),[c,g]=cv(S,S);g.fillStyle='#808080';g.fillRect(0,0,S,S);
     for(let k=0;k<420;k++){const x=rnd()*S,y=rnd()*S,r=4+rnd()*9;for(const [ox,oy] of [[0,0],[-S,0],[0,-S],[-S,-S],[S,0],[0,S]]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);
       gr.addColorStop(0,'rgba(40,40,40,.5)');gr.addColorStop(.7,'rgba(128,128,128,.15)');gr.addColorStop(1,'rgba(190,190,190,0)');g.fillStyle=gr;g.fillRect(x+ox-r,y+oy-r,2*r,2*r);}}
-    const t=tex(c,.5,.5);t.colorSpace=THREE.NoColorSpace;MAT.ironHammered=std({color:0x222326,metalness:.6,roughness:.45,normalMap:normalFrom(t,1.6)});RNG_SEED=seed0;}
+    const t=tex(c,.5,.5);t.colorSpace=THREE.NoColorSpace;MAT.ironHammered=std({color:0x222326,metalness:.6,roughness:.45,normalMap:normalFrom(t,1.6)});
+    // honey birch plywood, after the owner's open-shelving photo: the four-seasons wet bar and the open shelving (made last, so the textures above stay as they were)
+    [MAT.birchPly,MAT.birchPlyV]=boards(31,52,62,'250,225,180',.35,.12);RNG_SEED=seed0;}
   MAT.oakFurn=std({color:0xb8874f,roughness:.55});
   MAT.oakLight=std({color:0xc9a06d,roughness:.6});
   MAT.porcelain=std({color:0xf8f8f6,roughness:.15});
@@ -354,7 +361,7 @@ function makeMaterials(){
   MAT.light=std({color:0xffffff,emissive:0xfff3dc,emissiveIntensity:1.2});
   MAT.ledStrip=std({color:0xfff2dc,emissive:0xffc98a,emissiveIntensity:.1});
   MAT.flame=std({color:0xfff2c8,emissive:0xffd890,emissiveIntensity:1.5});
-  MAT.curtain=std({color:0xf3f0e8,roughness:.95,side:THREE.DoubleSide});
+  MAT.curtain=std({color:0x111113,roughness:.9,side:THREE.DoubleSide});   // black; unused since the living and dining room drapes were removed (2026-11-11), kept for drape()
   MAT.plantGreen=std({color:0x4d6b37,roughness:.8,side:THREE.DoubleSide});
   MAT.flowerWhite=std({color:0xfbfaf6,roughness:.7});
   MAT.ceramicWhite=std({color:0xf1efe9,roughness:.35});

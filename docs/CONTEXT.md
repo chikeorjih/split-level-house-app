@@ -35,6 +35,155 @@ The owner approved this plan on 2026-10-23. Work through the steps in order.
 
 ## Recent changes (newest first)
 
+- 2026-11-12 **Photo for Gemini: wider lens, 20 mm (was 24 mm).** `PHOTO.lensMM` 20: about 84° across instead of 74°, so more of the room is in frame. The shot notes take the lens from `PHOTO.lensMM`; the Gemini skill, CLAUDE.md and the button tooltip now say 20 mm.
+
+- 2026-11-12 **Photo for Gemini: shot notes describe the sunlight and the real materials.** `14-photo.js`:
+  - `photoLight()` gives:
+    - the camera's compass direction (`phBear`: true north is (x,z)=(.707,-.707) as in `DIRS`)
+    - the sun's elevation and its compass and camera-relative direction
+    - for each glazed opening in the room's exterior walls (`photoWindows`, from the walls as built in the shown state and plan):
+      - its facing, and whether it is in the frame or where it sits relative to the camera
+      - whether direct sun enters: 9 rays toward the sun, so trees and the house's own wings can shade it
+      - which way the beams travel
+      - what the sun patches fall on: rays inward along the sunlight, named via the T piece or model, or floor, wall or ceiling
+    - Evening says the sun has set and the lamps are the light.
+  - `photoMaterials()`:
+    - casts a 21×14 grid of rays through the frame, against only the meshes in view within 40 ft (about 2.5 s, shown as "Writing the shot notes…").
+    - turns each hit's `MAT` key into real-material words (`MAT_REAL`, plus `MAT_RE` patterns for rugs, pillows and art), grouped by floor, walls, ceiling, trim and built-ins, and per furniture piece.
+    - for imported models, uses the manifest's new optional `material` field (added to the sofa, bar stools, swivel chairs 1 and 2, nursery recliner and daybed, both cribs, the Drift and Carol House sectionals, the four-seasons recliner and the MCM Denmark table).
+  - The notes end with a material-realism paragraph.
+  - `LIGHT_NOTES` no longer hard-code sun directions.
+  - `docs/gemini-skill/house-photoreal/SKILL.md` tells Gemini to follow the window-by-window sun notes, and the material list and gloss rules.
+
+- 2026-11-11 **Bluer daylight ambient for Morning, Midday and Afternoon, at the same brightness.**
+  - Each preset has a new field `cool` (morning .75, midday .65, afternoon .65).
+  - `coolTint(c,k)` (09-look-pipeline.js) moves a colour toward a clear-sky blue (`COOL_SKY` .42/.62/1) scaled to the colour's own luminance, so only the colour balance changes.
+  - It applies to:
+    - the window sky lights (`SKYL`, High quality and up)
+    - the hemisphere fill
+    - the room environment (`makeEnvs`): its window panels at full `cool`, its walls at 70% (this drives interior reflections)
+  - Measured on a living-room view (mean RGB, before → after):
+    - morning: 142/125/100 → 133/126/115
+    - midday: 131/122/106 → 124/122/119
+    - afternoon: 143/123/93 → 135/124/107
+    - Luminance stayed within 0.4 of 255 in each.
+  - Golden hour and Evening are unchanged. Path quality's traced lights don't use this yet.
+  - **Ultra too.**
+    - Ultra's indoor fill is mostly the probe light (GI), captured from the real sky, so the tints above barely showed there (blue +2).
+    - The probe light now gets the same luminance-preserving tint where it is applied: uniforms `GI_U.giCool` and `giSky`, in the GLSL `GI_FRAG_APPLY` and in the WebGPU `PLM.indirect` node (08c-gpu-ultra.js).
+    - Its amount is `cool x GI_COOL` (.6) so Ultra matches High. It is set in `applyPreset`, zeroed while the probes are captured (so the tint isn't baked in or doubled), and restored afterwards.
+    - Ultra afternoon: 134/105/69 → 125/106/84 at the same luminance.
+    - WebGPU Ultra checked: GI on, giCool .39, no shader errors.
+
+- 2026-11-11 **Throw pillows on imported models.**
+  - **Manifest field `pillows`:** `[{mat, w, h, t inches; x, y, z feet in the model's frame (footprint centre on the floor, +z front); lean, turn, roll degrees}]`. 13-models.js builds them as meshes inside the model's group, so they move, turn and hide with it (Arrange moves, model choices).
+  - **`pillowGeo(w,h,t,o)`** (07-furniture.js), rebuilt as a fluffed pillow after the owner's photo:
+    - Front and back surfaces (a 56 x 56 grid each, sine-spaced toward the edges) meet in a seam.
+    - It is full in the middle (thickness ∝ ((1-u²)(1-v²))^.42), with pointed corners, sides drawn in 7% (`o.draw`) and a karate-chop dent at the top centre (`o.chop` .13).
+    - Seam normals are averaged front with back. Two corners per face touch only one sliver triangle whose area rounds to zero, which gave zero normals and black blocks in AO and bloom (the same failure as the scalloped rug). Those take the edge's outward direction, with a final guard against any zero or NaN normal.
+    - Checked: 0 zero normals and 0 triangles wound against their normals.
+  - Pillows are now 15% smaller: sofa 17" (t 6.5", y 2.06, z -.1), chairs 13.6" (t 5.5", y 1.7, z -.42).
+  - **Placed:**
+    - `living-sofa`: two 20" teal pillows (`MAT.pillowTeal`, a woven texture, the random seed restored afterwards) in the corners, against the arms.
+    - Original swivel chairs (`swivel-chair-1` and `-2`): one 16" `pillowRust` each, as in the owner's picture.
+  - **Measured by raycasting the models:** sofa seat 1.45 ft, arm insides x ±2.64, back reclining from z -.57 to -.99. Chair seat about 1.2 ft, back about z -.75.
+  - **Not fixed:** the two Original swivel chairs' default places in the manifest still overlap (28.59, 5.21 and 29.18, 4.89). The owner's browser layout separates them; bake it with Save to code.
+
+- 2026-11-11 **New print over the living-room sofa:** an abstract of overlapping arches and planes (owner's image).
+  - `MAT.artArches` uses `art_abstract_arches.png` (684 x 460).
+  - The frame keeps its 48" height and widens to 71.4" to match the image's 1.487:1 ratio. It is still oakLight and still centred over the sofa.
+  - The ibex print (`artIbex`) is no longer used; its material and manifest entry stay.
+
+- 2026-11-11 **Wall pieces in Arrange mode: slide on the wall, turn in its plane.**
+  - **`TW(tag,x,y,z,ry,name,rw)`** (07-furniture.js) is `T()` plus `inst.wall`:
+    - y is the hanging height, and rw is a turn about the wall's normal (local +z turned by ry), counterclockwise as seen from the room.
+    - The pebble mirrors are TW pieces now ('pebble mirror, left' and 'pebble mirror, right'); `pebbleMirror(p,w,h,flip)` builds into p.
+  - **Arrange mode (11-arrange.js):**
+    - A wall piece pivots on its bounding-box centre (`buildScene`) and drags on its wall's plane (`wallPt`), changing dx, dy and dz.
+    - The pink ring lies on the wall, with its knob at the top. Dragging it or pressing the turn buttons sets `rw`, with the delta wrapped. Shift snaps to 6" and 15°.
+    - `isMoved()` replaces the dx/dz/ry checks. Saves carry dy and rw, and the furniture shadow signature includes them.
+  - **Save to code:** `moveT` (scripts/src-edit.mjs) rewrites a TW call's x, y and z and its 7th argument rw, adding it if missing.
+    - Fixed: its argument splitter now skips string literals, so a comma in a piece's name (e.g. 'pebble mirror, left') no longer splits it.
+    - "Copy move for Claude" gives the new TW arguments.
+  - **Tests:** the Debug ID test accepts `TW(` for furniture. It was already failing before this change: F14–F17 are floors built inside `phase(...)` on 02-spec.js line 183, so their Debug IDs point at `phase`, not `F(`.
+
+- 2026-11-11 **Pebble mirrors on each side of the living room window** (owner's photo).
+  - Built by `pebbleMirror(tag,x,y,z,ry,w,h,flip)` in 07-furniture.js: a closed Catmull-Rom outline traced from the photo, a satin-gold `TubeGeometry` rim 0.85" thick, `mirror` glass and a black backer.
+  - Size 27" x 66" (owner; first built at an assumed 20" x 36", then 27" x 44"). Later the owner had the left mirror removed; only the right one (x 28.4) remains.
+  - Placed with `TW()` (movable on the wall in Arrange) at x 15.7 and 28.4, centre y 4.55 (tops level with the window head, bottoms 21.6" off the floor), on the wall face z .3. The right one is flipped so the pair is symmetric; each sits 1.5" past the casings; the left one is 1.5" from the room corner.
+  - The `artLandscape` frame right of the window was removed at the owner's request.
+
+- 2026-11-11 **Strapped window bench cushion in Poly Haven's Jogging Melange** (CC0, https://polyhaven.com/a/jogging_melange, 273 mm square).
+  - The cushion now uses its own `MAT.jogMelange` instead of `pillowCream`, which other pillows still use.
+  - The texture manifest gives it the 2K diffuse, normal and roughness maps, with repeatFt .9, colour #ffffff and brightness 1.5 (50% lighter, as the owner asked).
+  - The straps use the same material, built with `boxFt` (feet UVs, offset per strap) so the knit keeps its scale; they were `linen`.
+
+- 2026-11-11 **Bar stools in leather to match the living-room sofa.**
+  - The four `bar-stool-*` entries now load `bar-stools-leather.min.glb`; the old `bar-stools.min.glb` is kept.
+  - How the textures were baked:
+    - In the stool atlas, the white fabric pixels (light and unsaturated, with a soft mask) took the Arhaus sofa atlas's leather colour, scaled by the stool's own brightness so its seams and shading stay.
+    - Those pixels also took the sofa's normal texture and its average roughness, G 137/255, with metalness cleared.
+    - Wood and metal pixels are untouched.
+  - The new textures were written back with @gltf-transform/core 4.1.1 and meshoptimizer 0.22.0 (scratch install), keeping the meshopt compression. The file is 241 KB.
+
+- 2026-11-11 **Linen slab bench smoothed.**
+  - New helper `softBoxGeo(w,h,d,r,seg)` in 07-furniture.js: a segmented box projected onto a rounded box, with exact normals, so the rounds shade smoothly.
+  - `roundedGeo` (3 bevel and 4 curve segments, flat normals) looks faceted at large radii; prefer `softBoxGeo` there.
+  - `slabBench()` uses it for the pad (seg 8) and the walnut slabs (seg 5). The bench is 13k triangles.
+
+- 2026-11-11 **Original swivel chairs in navy velvet** (owner's photo). Manifest entries `swivel-chair-1` and `swivel-chair-2` get `color: "#33496a"` and `roughness: .9`. The colour multiplies the model's fabric texture, which darkens it a lot: #1d2b40 and #24344b came out nearly black in the room. It is the model's only material, so the swivel base turns navy too, though it barely shows.
+
+- 2026-11-11 **Two more living room rugs from the owner's photos:** `living-rug` gained two chips, both 9' x 12', using 0-1 UVs.
+  - **Cell lines** (`rugCell`, `rug_cell_lines.jpg`, relief 1): ivory with carved rust lines. The photo was cropped from 2:3 to 3:4.
+  - **Arc moon** (`rugArc`, `rug_arc_moon.jpg`, relief .5): navy arcs and a half-moon with two dots. The photo was cropped part of the way, then squashed slightly, so the dots stay nearly round.
+
+- 2026-11-11 **Two more window benches and a Gold line rug.**
+  - `window-bench` gained two chips:
+    - **Bolster** (`bolsterBench()` in 07-furniture.js, 60.5" x 19.5" x 18.5"): twelve olive leather bolsters (`MAT.leatherOlive`) on a walnutMid tray with six flared legs, after the owner's photo.
+    - **Bench model**: the owner's `bench.glb` (754k triangles, 24 MB), compacted to `bench.min.glb` (textures at 1024 px, then `gltfpack -si 0.06 -c`, giving 70k triangles and 1.25 MB). UV seams stop plain simplification there, and `-sa` scrambled the texture. It is fitted per axis to 55.12" x 18.11" x 21.06" and set to publish false. A little cushion colour bleeds onto the frame edges (texture-atlas bleed in the source).
+  - `living-rug` gained **Gold line**: a terracotta field with fine gold lines across the centre and dotted mauve end blocks, 9' x 12'. Its texture `rug_gold_line.jpg` was drawn on a canvas to match the owner's photo, because the photo itself wasn't saved. The material is `rugGold`, with relief .5.
+  - `model-shot.mjs`: pass `--gpu` (it loads `?renderer=webgl`). Without it, the headless run timed out at the MODELS_READY wait.
+
+- 2026-11-11 **Living and dining windows: one pane per sash, no top bar; living room painted greige.** Windows over 5 ft tall get a bar across the top (05-geometry.js); a new opening flag `nt` skips it, set on the two north-wall windows (02-spec.js line 108, written `{...win(...),nt:1}`; the dev server's Delete still splits them as one opening each). New `MAT.wallGreige` (0xada69b, 15% darker than the first try, 03-textures.js) as paint layers on the living room side of W108 (x 14.45-31.6), the stair-core wall at x 14.2 (side 1), the short wall at z 12.2 (x 14.45-19.2) and the living side of the living/dining wall at x 31.8.
+- 2026-11-11 **Three more living room rugs, with relief from their photos:** `living-rug` choices Brick carve (rust pile carved in a brick bond), Scallop jute (braided olive jute) and Dash stripe (sand pile, carved dashes and stripes), all 9' x 12' at the rugs' spot. Photos `rug_brick_rust.jpg`, `rug_scallop_jute.jpg` (white between the scallops filled with the rug colour), `rug_dash_stripe.jpg` (turned to landscape). New texture-manifest option `relief` (loadTextureOverrides in 12-app.js): the normal map is made from the photo with normalFrom(), light = raised (`reliefInvert` flips it). The scalloped edge is real geometry: `scallopRugGeo(W,D,nx,nz,h)` in 07-furniture.js, 15 scallops along the 12' sides and 12 along the 9' (counted from the photo's outline), UVs 0-1 over the bounds; built by hand with explicit normals (ShapeGeometry top facing up, a side band facing out), because ExtrudeGeometry's computed normals were zero on sliver triangles along the curves and turned to NaN in the AO/bloom passes (black blocks along the edge, fixed the same day). Materials rugBrick/rugScallop/rugDash (04-textures-living.js) are the stand-in colours.
+- 2026-11-11 **Window bench options:** manifest choice group `window-bench` (Arrange chips Strapped / Bouclé / Linen slab, in that order), all three modelled T() pieces centred on the living room window (x 22.05), backs 2.4" off the wall: 'window bench' (strapBench), 'window bench, boucle' (boucleBench(): 55.1" x 21.3" x 22.4" with its bolster, a bouclé pad on brushed brass legs and stretchers, a bolster across the +x end with a strap down the front; 3k triangles) and 'window bench, linen slab' (slabBench(): 55.5" x 18.1" x 16.7", an oat linen pad on two walnutWarm slab legs that rise into it; 2.2k triangles). New materials at the end of 04-textures-living.js, on their own seed: `boucle` (loop height map as a normal map) and `linenOat`.
+- 2026-11-11 **Strapped bench under the living room window:** `strapBench()` in 07-furniture.js (after the owner's photo; 70" x 25.7" x 18.5"; birchPly frame on round legs, 13 linen webbing straps, a pillowCream boxed cushion, a loop rail at each end; 9k triangles), T() piece 'window bench' centred on the window (x 22.05), 2.4" off the wall to clear the stool. At the owner's choice the two swivel chairs moved 2.2 ft forward to stand in front of it: every swivel-chair-1/-2 manifest entry's place z went up by 2.2 (chair 1 now z 4.38, chair 2 z 4.64; the large West Elm ones 4.58 / 4.84). The chairs end about z 6.2, 4 ft short of the bar stools.
+- 2026-11-11 **Living and dining room windows 6" lower:** the two north-wall windows (02-spec.js line 108, `win(22.05,…)` and `win(37,…)`) now have sills at 0.9 ft instead of 1.4 ft, as the owner reports; their heads stay at 7.3 ft, so each window is 6" taller.
+- 2026-11-11 **Green blocks living room rug:** a new `living-rug` choice, 'Green blocks' (the owner's hand-knotted sage, moss and olive block rug, 9' x 12'). T() piece 'living rug, Green blocks' (12' along x, 9' along z, at the other rugs' spot), material `rugGreen` (04-textures-living.js; flat sage until the photo loads), photo `assets/textures/rug_green_blocks.jpg` (the owner's portrait photo turned to landscape, 1600 x 1200) in the textures manifest, and manifest entry `living-rug-green` after Rust check.
+- 2026-11-11 **Living and dining room curtains removed,** at the owner's request: their `rod()` and `drape()` calls are gone from 07-furniture.js (the functions and the black `MAT.curtain` stay, unused).
+- 2026-11-10 **Black curtains in the living and dining rooms:** `MAT.curtain` (03-textures.js) is now black (0x111113, roughness 0.9) instead of off-white. Only `drape()` uses it, and its only calls are the living-room and dining-room drapes.
+- 2026-11-09 **Four-seasons bookcase is selectable, with an open-shelving option; wet bar in birch plywood:** the walnut bookcase (bookWall) is now a T() piece 'four-seasons bookcase' (was P(), not movable), and a second piece 'four-seasons open shelving' (openShelves() in 07-furniture.js, after the owner's photo: birch plywood shelves on slotted steel standards and brackets, staggered crate ends, two low open cabinets of books with a globe lamp, record and case on top; 27k triangles) stands in the same spot. Manifest choice group `fs-bookcase` (Walnut bookcase first / Open shelving). New material `birchPly`/`birchPlyV` (honey birch plywood, the last `boards()` call in 03-textures.js so earlier textures are unchanged); the wet bar follows the bookcase choice: `wetBar(p,w,h,wood)` is built twice as T() pieces, 'four-seasons wet bar' (walnutMid) and 'four-seasons wet bar, birch' (birchPly), and each fs-bookcase entry's `hidePieces` hides the other one (walnut with the bookcase, birch with the open shelving).
+- 2026-11-09 **Transformer dining table, two sizes, the default dining-table choice:** `transformerTable(p,leaf)` in 07-furniture.js builds the owner's natural-oak transformer table: two half-round end boards (radius 22.5") with a 20" leaf between them when `leaf` is 20, and a fluted 17" drum (48 reeds) under each half that travels with it. Two T() pieces at the walnut table's spot (37.6, 5.4): 'transformer dining table' (leaf in, 65" x 45" x 30") and 'transformer round table' (leaf out, 45" round, drums side by side); about 12k triangles each. Manifest piece entries `dining-table-transformer` (default, first) and `dining-table-transformer-round` head the `dining-table` choice group: Arrange chips Transformer 65" / Transformer round / Walnut / MCM Denmark. The wider top crowded the chairs, so dining chairs 3 and 4 moved out to z 7.45 / 7.4 and chair 5 to x 34.15; these spots suit every table. `scripts/model-shot.mjs` now picks a choice piece that is hidden before shooting it. A viewer whose browser saved another table pick keeps it until they pick again.
+- 2026-11-06 **Four-seasons armchairs take the living room's chair models:** the two `loungeChair` pieces facing the four-seasons sofa are named 'four-seasons armchair 1'/'2' (07-furniture.js). Manifest choice groups `fs-chair-1`/`-2`: an "Original" piece entry, plus West Elm small/large, Russell, Delray and Lottie at the chair's spot (x -14.3 / -8.5, lv 2, ry 14.3 / 345.7 deg, `tag:"2+"` so addition only; explicit place, not `replaces`, so picking Original shows the modelled chair cleanly). The large West Elm sits at z 0.8 and the Lottie at z 0.55 (both deeper; they ran into the wall at z -1.65). All ten pass `modelReport()` (0.9-2.3" to the wall). Russell/Delray/Lottie keep `publish:false`; the build is 16,031 KB (same files).
+
+- 2026-11-06 **Rust check rug as a seventh living-room rug choice (owner's photo):** `T(…,'living rug, Rust check')` next to the kilim, 10' x 8' (photo proportions), `MAT.rugCheck` (fallback 0xa8643f) with `assets/textures/rug_rust_check.jpg` (2048x1624) in the texture manifest, manifest piece `living-rug-check` (label "Rust check"). Checked in plan view on WebGPU.
+
+- 2026-11-06 **Kilim triangles rug as a sixth living-room rug choice (owner's photo):** `T('3',22.4,e3,6.4,0,'living rug, Kilim triangles')`, 10' x 8' (photo proportions), `MAT.rugTri` (fallback 0xdcc7ad) with `assets/textures/rug_kilim_triangles.jpg` (cropped inside the fringe, 2048x1640) in the texture manifest, and manifest piece `living-rug-kilim` (choice `living-rug`, label "Kilim"). Checked in plan view on WebGPU.
+
+- 2026-11-06 **Dining pendant glows from the middle:** `MAT.shadeHang` (04-textures-living.js, used only by `paperSaucer()`) scales its emissive by the view angle, `mix(.22,1.05,pow(|N.V|,2.2))`: brightest where the paper faces the eye, about a fifth at the silhouette's edges. GLSL patch on `emissivemap_fragment` plus an `emissiveNode` for WebGPU; its lit colour is x .62 so the glow shows. Checked at dusk in WebGL and WebGPU (no errors).
+
+- 2026-11-06 **Dining pendant now a Nelson-style saucer bubble lamp (owner's photo):** `paperSaucer()` (07-furniture.js) keeps its place and 32" over the table, but the shade is flatter (26" x 10", sharper lens profile, nearly closed top and bottom) and the crisscross ribs became 36 straight meridian ribs. Same materials (`shadeHang`, `ribHang`, `whiteHang`).
+
+- 2026-11-06 **Dining hanging shelves restyled after the owner's photo (glass and brass):** `hangingShelves()` in 07-furniture.js now builds three 1/2" glass shelves (`MAT.shelfGlass`, green `shelfGlassEdge` on the front and ends) on two brushed brass rods (`MAT.brassBrushed`, 03-textures.js) hung from ceiling flanges 1.7" behind the front; at each shelf a brass clamp holds the glass and an arm under it runs back to a round four-screw wall flange. Width (5 ft), depth (11") and the shelf tops are unchanged, so `shelfDecor()` and the plant model still sit right. `oakShelf`/`ironHammered` are now unused. About 21k triangles. Full `npm test` not run.
+
+- 2026-11-05 **Russell bent ply, Delray and Lottie chairs as living-room chair choices (owner models; 32x32.5x30, 32.25x33.25x27.25, 31.75x36.5x33):** each gltfpack'd source (8-12 MB, 238-406k triangles) unpacked, atlas gaps filled, textures to 1024, `gltfpack -si 0.06-0.1 -c -vt 16`: `russell-bent-ply-chair.min.glb` 0.58 MB, `delray-chair.min.glb` 0.34 MB, `lottie-chair.min.glb` 0.69 MB, ~24k triangles each. Added to choice groups swivel-chair-1/2 (now Original, West Elm small/large, Russell, Delray, Lottie); fit axes, all clear of walls (3.5-8"). **New manifest flag `publish: false`** (scripts/build.mjs skips it): set on these six entries, since 1.6 MB more would push the page past 16 MB (it was at 16,022 KB). To publish them, room must be made (e.g. Carol House at -si 0.3 or 1024 px textures, the daybed 1.1 MB, swivel.min.glb 0.7 MB).
+- 2026-11-05 **Living room rug choices + readable Arrange/Debug buttons:** four more T() rugs at the living rug's spot (07-furniture.js, one call each: a piece's Debug ID and name come from its call site, so a loop would give them one name), materials rugLumi / rugDeco / rugFlow / rugLeni (04-textures-living.js, fallback colours) with the owner's product photos cropped, turned landscape and saved as assets/textures/rug_lumi_grid.jpg, rug_deco_border.jpg, rug_flowing_lines.jpg, rug_leni_stripe.jpg (texture manifest). Five `piece` entries in the models manifest, choice `living-rug` (Abstract default, Lumi grid, Deco border, Flowing lines, Leni). Sizes from the photos' proportions, not product pages: Lumi 10x8, Deco 12x9, Flowing 12x9, Leni about 13x8 (photo 0.627). Like the other photo rugs, the single-file build shows the fallback colours. styles.css (end): the Tools group's Arrange furniture / Debug IDs buttons and every button in the #arr and #dbg panels are solid white with dark text (accent when on), with dark-theme variants.
+- 2026-11-04 **West Elm swivel chair as a choice for both living-room swivels (small 29.5x31x29.5, large 40x40.75x27.5):** `westelm-swivel.glb` (575k triangles, 16.1 MB, gltfpack'd) was unpacked (scratchpad carol-dequant.cjs), its atlas gaps filled and its colour, roughness and normal maps cut to 1024, then `gltfpack -si 0.05 -c -vt 16`: `westelm-swivel.min.glb`, 29k triangles, 0.38 MB. Choice groups `swivel-chair-1` / `swivel-chair-2` (Original, West Elm small, West Elm large; one file shared by four entries, embedded once). The model has the large chair's proportions; the small one is stretched about 1.35x in height. Large set 0.2 ft further from the window wall. All six pass the fit check. **Build 16,022 KB**: right at the 16 MB limit; the next model needs room made (e.g. re-compact swivel.min.glb, 0.71 MB, or the Carol House, 2.0 MB at 2048 px).
+- 2026-11-04 **Dining pendant: crisscross paper saucer (owner photo) replaces the 24" rattan globe:** `paperSaucer()` in 07-furniture.js, 26" x 12.5", bottom still 32" over the table. A lens-shaped lathe shade (`shadeHang`, a CLIPS_NOTOP clone of `shade`, glowing with it: 09-look-pipeline syncs its emissive, and it is in NOSHADOW/NOTWIN and the photo glow list), six ribs each way sweeping 0.8 pi from bottom rim to top (`ribHang`), white stem and canopy (`whiteHang`). `wickerPendant()` is now unused (kept in case the owner wants it back).
+- 2026-11-04 **Dining table choice: walnut or House of Denmark MCM (owner model, 62" x 36" x 28"):**
+  - **Model:** `MCM-denmark.glb` (31.5k triangles, 1.26 MB, an atlas of tiny charts on black) became `mcm-denmark.min.glb` (0.36 MB): the atlas gaps were filled outward from each chart at 2048 px before cutting to 1024 (the black bled into the top as dark nicks), then `gltfpack -c -vt 16`. Fitted per axis (fit axes) at the walnut table's spot, x 37.6 z 5.4, long side along x.
+  - **Gloss:** the file has no roughness (renders matte), so the new manifest field `roughness` (0.3) sets it on the model's materials in `placeModel`.
+  - **Switching:** a manifest entry with `piece` (a T() name) and no file, `dining-table-walnut`, puts the modelled walnut table in the `dining-table` choice group (`choicePiece()` in 13-models.js; the T() inst gets `.model`, so Arrange shows the Model chips on it too). Walnut stays the default. `modelReport()`, model:check, build and the models test skip piece entries; the overlap check now also skips pieces hidden by a choice and same-group pieces.
+  - **Fit:** the four tucked chairs overlap the MCM by the same amounts as the walnut table (seats under the top). The chair wings touch the rounded top edge in places.
+  - **Build:** 15.52 MB (was 15.04); about 0.48 MB of headroom left under 16 MB.
+- 2026-11-03 **Addition roof and ceilings raised 9" (owner asked for 1 ft or as high as it can go):**
+  - **Why 9":** the bedroom level's west dormer (`DORMERS` z 18.75, base `DORMER_Y0` 5.55) projects over the addition roof. A full foot would leave the roof 1-2" under it; at 9" the roof top below the dormer is about 5.22, a ~4" flashing gap.
+  - **Roof and four-seasons ceiling:** `addRoofY()` base 3.9 to 4.65, so the roof, fascia, frieze, the four-seasons ceiling and beams (`cy`), the bookcase wall and the cans follow.
+  - **Suite ceiling:** `C(2,-21.5,0,12.9,32.5,CEIL[2]+.75)` = 4.25.
+  - **Addition walls in `02-spec.js`:** outer walls 3.95/3.9/4.6 to 4.7/4.65/5.35; the z 12.9 wall 4.0 to 4.75; plan 1/2 interior walls (x<0) 3.5 to 4.25.
+  - **`06-house.js`:** the west infill `polyWall` and the gallery header box are up 0.75 too.
+  - **House's west wall:** with the addition, the family-room-level wall at x 0 (W57) now runs to 4.5 and the bedroom-level wall (W60) starts at 4.5 (`cur` keeps 3.5 for Current), so no brick shows inside the taller rooms.
+  - **Unchanged:** window heads were not changed.
 - 2026-11-03 **Brown lap siding: brown soffit edge.** The white strip along the bottom of the addition, back (north) and west, was the edge of the closed soffit (`box('2','trim',…)` in `06-house.js`, y -6.0 to -5.4). An `addBand` facing now covers those two edges, flush with the cladding and running y -6.0 to -5.5. It is the eighth `ADD_EXT_KEYS` entry (added to `EXT_MATS`): `MAT.lapSiding` for lap, and `MAT.trim` white for every other option (`applyAddExt` appends `MAT.trim` when an option lists only seven). The street side already had the concrete wall there.
 - 2026-11-03 **Brown lap siding: no white border, no brown squares at the roof-line ends:**
   - **New `addCorner` material:** the corner boards, the frieze under the fascia and the skirt board were moved off `addTrim` into it, the seventh `ADD_EXT_KEYS` entry (added to `EXT_MATS`).

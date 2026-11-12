@@ -44,11 +44,20 @@ function addLivingMaterials(){
   // the shag's own colours stand in until the photo loads, and in the single-file build
   MAT.rugGeo=std({map:MAT.rugShag.map,roughness:1});
   // the living room's abstract rug: the owner's photo (manifest), over the shag's pile relief; a dusty pink until it loads
-  MAT.rugAbstract=std({color:0xc9a596,roughness:1});MAT.rugFringe=std({map:fringeTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:1});
+  MAT.rugAbstract=std({color:0xc9a596,roughness:1});MAT.rugGreen=std({color:0x8a9c74,roughness:1});MAT.rugBrick=std({color:0x8e4a43,roughness:1});MAT.rugScallop=std({color:0x4a4a35,roughness:1});MAT.rugDash=std({color:0xc4b496,roughness:1});MAT.rugGold=std({color:0xbd7a52,roughness:1});MAT.rugCell=std({color:0xeae4d6,roughness:1});MAT.rugArc=std({color:0xe8e2d4,roughness:1});MAT.rugLumi=std({color:0xd8cfc0,roughness:1});MAT.rugDeco=std({color:0x6b6f3e,roughness:1});MAT.rugFlow=std({color:0xeee3c6,roughness:1});MAT.rugLeni=std({color:0xc9a77a,roughness:1});MAT.rugTri=std({color:0xdcc7ad,roughness:1});MAT.rugCheck=std({color:0xa8643f,roughness:1});   // (the living room's rug choices; their photos load from assets/textures)
+ MAT.rugFringe=std({map:fringeTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:1});
   MAT.linen2=std({map:weaveTex('#eee8dc',1),roughness:.95,side:THREE.DoubleSide});
   MAT.wicker=std({map:weaveTex('#8b8275',1),roughness:.9});MAT.rattan=std({color:0xd3ad74,roughness:.72});   // (the dining pendant's strips)
   // the dining pendant's parts, shown whole in the 3/4 cutaway of its level (not cut by CLIP_TOP)
-  for(const [k,src] of [['rattanHang','rattan'],['blackHang','black'],['lightHang','light']]){MAT[k]=npClonePatches(MAT[src],MAT[src].clone());MAT[k].clippingPlanes=CLIPS_NOTOP;}   // the patio set (current state)
+  MAT.paperRib=std({color:0xd9cdb4,roughness:.8});MAT.paperWhite=std({color:0xeeebe4,roughness:.55});   // (the dining pendant's ribs, stem and canopy)
+  for(const [k,src] of [['rattanHang','rattan'],['blackHang','black'],['lightHang','light'],['shadeHang','shade'],['ribHang','paperRib'],['whiteHang','paperWhite']]){MAT[k]=npClonePatches(MAT[src],MAT[src].clone());MAT[k].clippingPlanes=CLIPS_NOTOP;}   // the patio set (current state)
+  // the pendant's paper glows softly from the middle: brightest where the paper faces the eye (you look through it at the bulb), fading to
+  // about a fifth toward the silhouette's edges (its lit paper colour is dimmed so the glow shows)
+  MAT.shadeHang.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\n{float sNdV=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);totalEmissiveRadiance*=mix(.22,1.05,pow(sNdV,2.2));}');};
+  MAT.shadeHang.customProgramCacheKey=()=>'paperGlow';MAT.shadeHang.color.multiplyScalar(.62);
+  if(window.GPU){const {positionView,normalView,abs,dot,pow,clamp,mix,float,materialEmissive}=NP;
+    MAT.shadeHang.emissiveNode=materialEmissive.mul(mix(float(.22),float(1.05),pow(clamp(abs(dot(positionView.normalize(),normalView)),0,1),2.2)));}
   // the lower-level sitting room (listing photos): dark grey walls; its rugs (and the next room's) are Poly Haven's Curly Teddy Natural
   // (assets/textures/manifest.json; this weave until it loads, and in the single-file build)
   // the home theatre: the projected picture (a sunset over the sea, painted here; it glows as a running projector's image
@@ -69,7 +78,7 @@ function addLivingMaterials(){
   // the family room's print (the owner's image, assets/textures/manifest.json); a muted olive stands in until it loads and in the single-file build
   MAT.artJungle=std({color:0x6b6448,roughness:.85});
   // the living room's ibex print (the owner's image, assets/textures/manifest.json); a dark teal stands in until it loads and in the single-file build
-  MAT.artIbex=std({color:0x2f6f74,roughness:.85});
+  MAT.artIbex=std({color:0x2f6f74,roughness:.85});MAT.artArches=std({color:0xc9a07a,roughness:.85});
   // the living room's abstract (after the owner's reference): four rounded colour fields on cream linen, burnt orange top left over teal
   // bottom left with a navy circle, deep teal-navy top right, warm orange bottom right (warmer than the reference's reds, at the owner's request); a faint weave and noise so it reads as painted canvas
   {const seed0=RNG_SEED,S=TX(1024),[c,g]=cv(S,S),u=v=>v*S,rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.roundRect(u(x),u(y),u(w),u(h),r.map(u));g.fill();};
@@ -83,4 +92,12 @@ function addLivingMaterials(){
   MAT.ceramicBlack=std({color:0x1c1c1e,roughness:.55});MAT.book1=std({color:0x6f8173,roughness:.8});MAT.book2=std({color:0xd8cbb4,roughness:.8});MAT.pages=std({color:0xf1ece0,roughness:.9});
   // book spines for the four-seasons bookcase (bookS0..9)
   [0x7a2a22,0x253a5c,0x2f4a36,0xb98a3c,0xe1d7c2,0x262626,0xa5532d,0x2f6466,0x8a8780,0xefe9de].forEach((c,i)=>MAT['bookS'+i]=std({color:c,roughness:.75}));
+  // bouclé (the brass-legged window bench): tight loops as soft bright dots, a height map for the normal map; its own seed, so the textures above stay as they were
+  {const S=TX(256),[c,g]=cv(S,S);g.fillStyle='#6a6a6a';g.fillRect(0,0,S,S);let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+    for(let k=0;k<TX(256)*11;k++){const x=r()*S,y=r()*S,rd=(1.6+r()*2.4)*TEXQ;for(const [ox,oy] of [[0,0],[-S,0],[0,-S],[-S,-S]]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,rd);gr.addColorStop(0,'rgba(235,235,235,.9)');gr.addColorStop(.6,'rgba(170,170,170,.5)');gr.addColorStop(1,'rgba(90,90,90,0)');g.fillStyle=gr;g.fillRect(x+ox-rd,y+oy-rd,2*rd,2*rd);}}
+    const t=tex(c,.35,.35);t.colorSpace=THREE.NoColorSpace;MAT.boucle=std({color:0xefebe2,roughness:.97,normalMap:normalFrom(t,1.4)});
+    MAT.linenOat=std({color:0xd6ccb6,roughness:.95,normalMap:MAT.boucle.normalMap,normalScale:new THREE.Vector2(.25,.25)});}   // (the slab-leg bench: oat linen, a faint texture)
+  MAT.jogMelange=std({color:0xd8d6d2,roughness:.95});   // the strapped bench's cushion (Poly Haven Jogging Melange via the texture manifest)
+  {const s0=RNG_SEED;MAT.pillowTeal=std({map:weaveTex('#2e6c76',1),roughness:.9});RNG_SEED=s0;}   // teal woven pillows (the living-room sofa), the random sequence put back so later textures stay as they were
+  MAT.leatherOlive=std({color:0x5b5d33,roughness:.45,normalMap:MAT.boucle.normalMap,normalScale:new THREE.Vector2(.08,.08)});   // the bolster bench's olive leather (a faint grain)
 }

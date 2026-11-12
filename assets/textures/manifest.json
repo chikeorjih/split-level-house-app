@@ -196,7 +196,16 @@
       "repeatFt": 1,
       "color": "#ffffff",
       "source": "Owner-supplied image of an ibex herd in pink grass under clouds (signed Mike Willcox), cropped to the artwork (951 x 686, 1.386:1)",
-      "note": "the 66.5\" x 48\" print over the living-room sofa; the box face has 0-1 UVs, so the image covers it once"
+      "note": "was the print over the living-room sofa (replaced by artArches); the material is unused now"
+    },
+    {
+      "material": "artArches",
+      "map": "art_abstract_arches.png",
+      "roughnessValue": 0.85,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied image of an abstract print of overlapping arches and planes (blush, navy, green, olive, red, orange), 684 x 460 (1.487:1)",
+      "note": "the 71.4\" x 48\" print over the living-room sofa; the box face has 0-1 UVs, so the image covers it once"
     },
     {
       "material": "laminate",
@@ -216,6 +225,142 @@
       "repeatFt": 4.92,
       "source": "Wood Planks by Amal Kumar, Poly Haven (CC0), https://polyhaven.com/a/wood_planks; 1.5 m square, planks run across the image, used as is (owner request)",
       "note": "the addition's composite wood siding option (Addition exterior: Composite wood siding)"
+    },
+    {
+      "material": "rugLumi",
+      "map": "rug_lumi_grid.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of the Ruggable Lumi Grid rug (cream, a grid of fine lines), cropped to the rug and turned so its long side runs along x",
+      "note": "living room rug choice \"Lumi grid\", 10' x 8'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugDeco",
+      "map": "rug_deco_border.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of the West Elm Pierce & Ward Deco Border rug (olive, a carved border of squares), cropped and turned",
+      "note": "living room rug choice \"Deco border\", 12' x 9'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugFlow",
+      "map": "rug_flowing_lines.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of the West Elm Flowing Lines carved wool rug (ivory), cropped and turned",
+      "note": "living room rug choice \"Flowing lines\", 12' x 9'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugLeni",
+      "map": "rug_leni_stripe.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of the West Elm Leni washable rug (tan, brown and rust stripes, cream border), cropped and turned",
+      "note": "living room rug choice \"Leni\", 13' x 8'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugTri",
+      "map": "rug_kilim_triangles.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of a flat-weave kilim (rust, taupe and sky-blue triangles in a cream grid), cropped to the rug inside its fringe",
+      "note": "living room rug choice \"Kilim triangles\", 10' x 8'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugCheck",
+      "map": "rug_rust_check.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of a flat-weave check rug (rust squares in a cream and taupe grid, charcoal crossings), cropped to the rug",
+      "note": "living room rug choice \"Rust check\", 10' x 8'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugGreen",
+      "map": "rug_green_blocks.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "source": "Owner-supplied product photo of a hand-knotted rug of overlapping sage, moss and olive green blocks, turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Green blocks\", 12' x 9'; the rug top has 0-1 UVs, so the photo covers it once"
+    },
+    {
+      "material": "rugBrick",
+      "map": "rug_brick_rust.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 1,
+      "source": "Owner-supplied product photo of a rust high-pile rug carved in a brick-bond pattern, turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Brick carve\", 12' x 9'; 0-1 UVs, so the photo covers it once; \"relief\" makes its normal map from the photo",
+      "saturate": 0.85
+    },
+    {
+      "material": "rugScallop",
+      "map": "rug_scallop_jute.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 0.9,
+      "source": "Owner-supplied product photo of a braided olive jute rug with a scalloped edge (the white between the scallops filled with the rug colour), turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Scallop jute\", 12' x 9'; 0-1 UVs, so the photo covers it once; \"relief\" makes its normal map from the photo"
+    },
+    {
+      "material": "rugDash",
+      "map": "rug_dash_stripe.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 1,
+      "source": "Owner-supplied product photo of a sand pile rug with carved dashes between thin carved stripes, turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Dash stripe\", 12' x 9'; 0-1 UVs, so the photo covers it once; \"relief\" makes its normal map from the photo"
+    },
+    {
+      "material": "rugGold",
+      "map": "rug_gold_line.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 0.5,
+      "source": "Drawn to match the owner's photo of a terracotta rug with gold lines and mauve end blocks (the photo itself was not saved): scratch canvas script, 1600 x 1200",
+      "note": "living room rug choice \"Gold line\", 12' x 9'; 0-1 UVs, so the image covers it once; \"relief\" makes its normal map from the image"
+    },
+    {
+      "material": "rugCell",
+      "map": "rug_cell_lines.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 1,
+      "source": "Owner-supplied product photo of an ivory rug with carved rust cell lines, cropped from 2:3 to 3:4 and turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Cell lines\", 12' x 9'; 0-1 UVs; \"relief\" makes its normal map from the photo"
+    },
+    {
+      "material": "rugArc",
+      "map": "rug_arc_moon.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 1,
+      "color": "#ffffff",
+      "relief": 0.5,
+      "source": "Owner-supplied product photo of an ivory rug with navy arcs, a navy half-moon and two dots; 55 px cut from the top and 40 from the bottom (the rest of the 2:3 to 3:4 change is a slight squash), turned to landscape (1600 x 1200)",
+      "note": "living room rug choice \"Arc moon\", 12' x 9'; 0-1 UVs; \"relief\" makes its normal map from the photo"
+    },
+    {
+      "material": "jogMelange",
+      "map": "jogging_melange_diff_2k.jpg",
+      "normal": "jogging_melange_nor_gl_2k.jpg",
+      "roughness": "jogging_melange_rough_2k.jpg",
+      "roughnessValue": 1,
+      "repeatFt": 0.9,
+      "source": "Jogging Melange by colormass and Rico Cilliers, Poly Haven (CC0), https://polyhaven.com/a/jogging_melange; 273 mm square",
+      "note": "the strapped window bench cushion and straps; brightness 1.2 (50% lighter, owner request)",
+      "color": "#ffffff",
+      "brightness": 1.2
     }
   ]
 }

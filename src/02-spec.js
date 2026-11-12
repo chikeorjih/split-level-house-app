@@ -54,19 +54,19 @@ function buildSpec(){
   W({lv:1,x0:0,z0:0,x1:0,z1:31.6,t:TE,y0:-14.5,y1:-5.5,ops:[op('gdoor',4.5,2.7,E1,6.8,{sw:[1,1]}),win(20.95,4.4,E1,3,6.8,2),win(28.25,4.2,E1,3,6.8,2)],ext:{side:-1,mat:'brick',y0:E1+.5},ext2:{side:-1,mat:'stone',y1:E1+.5},bb:[[E1,1]]});
   // L2 west wall: now an interior wall shared with the addition. Existing door stays (1); window beside fireplace becomes a door (2); bedroom window covered (3).
   // As it stands (cur): an outside brick wall; the door (1) opens onto the balcony, with the window (2) and the bedroom window (3) in it.
-  W({lv:2,x0:0,z0:0,x1:0,z1:31.6,t:0.6,y0:-5.5,y1:3.5,ops:[op('gdoor',4.4,2.7,E2,6.9,{sw:[-1,-1]}),op('door',15.8,2.9,E2,6.9,{sw:[1,-1],isNew:true})],bb:[[E2,1],[E2,-1]],paint:[{side:1,a0:0.3,a1:19.6,y0:E2,y1:CEIL[2],mat:'wallCream'}],
+  W({lv:2,x0:0,z0:0,x1:0,z1:31.6,t:0.6,y0:-5.5,y1:4.5,ops:[op('gdoor',4.4,2.7,E2,6.9,{sw:[-1,-1]}),op('door',15.8,2.9,E2,6.9,{sw:[1,-1],isNew:true})],bb:[[E2,1],[E2,-1]],paint:[{side:1,a0:0.3,a1:19.6,y0:E2,y1:CEIL[2],mat:'wallCream'}],
     p2:{ops:[op('gdoor',4.4,2.7,E2,6.9,{sw:[-1,-1]}),op('door',15.8,2.9,E2,6.9,{sw:[1,-1],isNew:true}),op('door',21.6,2.8,E2,6.9,{sw:[-1,1],isNew:true})]},   // (plan 2: door 3, from the bedroom's entry into the primary bath, opening against the family-room wall)
-    cur:{ops:[op('gdoor',4.4,2.7,E2,6.9,{sw:[-1,-1]}),win(15.8,2.8,E2,1.2,7.3,2),win(22.4,2.8,E2,2.6,7.0,2)],ext:{side:-1,mat:'brick'},bb:[[E2,1]]}});
-  W({lv:4,x0:0,z0:0,x1:0,z1:31.6,t:TE,y0:3.5,y1:12.5,ops:[op('open0',18.75,3.1,E4+2.9,3.85,{noReveal:true})],ext:{side:-1,mat:'brick',y1:8.35},bb:[[E4,1]],paint:[{side:1,a0:16.4,a1:31.3,y0:E4,y1:CEIL[4],mat:'sage'}]});   // brick up to the mansard (as on the front)
+    cur:{y1:3.5,ops:[op('gdoor',4.4,2.7,E2,6.9,{sw:[-1,-1]}),win(15.8,2.8,E2,1.2,7.3,2),win(22.4,2.8,E2,2.6,7.0,2)],ext:{side:-1,mat:'brick'},bb:[[E2,1]]}});   // (with the addition it runs up to 4.5, under the addition's raised roof, and the bedroom level's wall starts there)
+  W({lv:4,x0:0,z0:0,x1:0,z1:31.6,t:TE,y0:4.5,y1:12.5,ops:[op('open0',18.75,3.1,E4+2.9,3.85,{noReveal:true})],ext:{side:-1,mat:'brick',y1:8.35},bb:[[E4,1]],paint:[{side:1,a0:16.4,a1:31.3,y0:E4,y1:CEIL[4],mat:'sage'}],cur:{y0:3.5}});   // brick up to the mansard (as on the front)
   W({lv:1,x0:0,z0:31.6,x1:18.5,z1:31.6,t:TE,y0:-14.5,y1:-5.5,ext:{side:1,mat:'stone'},bb:[[E1,-1]]});
   // front of the wing (front photo): a 3-light window with black shutters (06-house.js) under the dormer; brick up to the mansard (8.35 ft, level with the main roof's eave)
   W({lv:2,x0:0,z0:31.6,x1:18.5,z1:31.6,t:TE,y0:-5.5,y1:3.5,ops:[win(8.0,4.6,E2,2.6,7.2,3)],ext:{side:1,mat:'brick'},bb:[[E2,-1]]});
   W({lv:4,x0:0,z0:31.6,x1:18.5,z1:31.6,t:TE,y0:3.5,y1:12.5,ops:[op('open0',8.0,5.3,E4+2.9,3.85,{noReveal:true})],ext:{side:1,mat:'brick',y1:8.35},bb:[[E4,-1]],paint:[{side:-1,a0:0.3,a1:12.2,y0:E4,y1:CEIL[4],mat:'sage'}]});
   // wing east wall beside the living room, shared by levels 2/3/4
-  W({lv:'S',x0:14.2,z0:0,x1:14.2,z1:12.2,t:0.5,y0:-5.5,y1:12.5,bb:[[E2,-1],[E3,1],[E4,-1]],paint:[{side:-1,a0:0.3,a1:12.2,y0:E2,y1:CEIL[2],mat:'wallCream'}]});
+  W({lv:'S',x0:14.2,z0:0,x1:14.2,z1:12.2,t:0.5,y0:-5.5,y1:12.5,bb:[[E2,-1],[E3,1],[E4,-1]],paint:[{side:-1,a0:0.3,a1:12.2,y0:E2,y1:CEIL[2],mat:'wallCream'},{side:1,a0:0.3,a1:12.2,y0:E3,y1:CEIL[3],mat:'wallGreige'}]});
   W({lv:4,x0:14.2,z0:12.2,x1:14.2,z1:15.7,t:TI,y0:3.5,y1:12.5,bb:[[E4,-1]]});
   // stair core
-  W({lv:'S',x0:14.2,z0:12.2,x1:19.2,z1:12.2,t:TI,y0:-5.5,y1:8,bb:[[E3,-1]]});
+  W({lv:'S',x0:14.2,z0:12.2,x1:19.2,z1:12.2,t:TI,y0:-5.5,y1:8,bb:[[E3,-1]],paint:[{side:-1,a0:14.45,a1:19.2,y0:E3,y1:CEIL[3],mat:'wallGreige'}]});
   W({lv:'S',x0:14.2,z0:15.7,x1:19.2,z1:15.7,t:0.3,y0:-13.5,y1:0});
   W({lv:'S',x0:19.2,z0:15.7,x1:25.0,z1:15.7,t:0.3,y0:-13.5,y1:-1});
   W({lv:'S',x0:14.2,z0:15.7,x1:19.2,z1:15.7,t:0.3,y0:8,y1:12.5});
@@ -105,7 +105,7 @@ function buildSpec(){
   W({lv:1,x0:35.9,z0:9.2,x1:35.9,z1:31.6,t:TE,y0:-14.5,y1:-1,ext:{side:1,mat:'brick'},bb:[[E1,-1]]});
   W({lv:1,x0:18.5,z0:31.6,x1:35.9,z1:31.6,t:TE,y0:-14.5,y1:-1,ext:{side:1,mat:'stone'},bb:[[E1,-1]]});
   // back of the main level: white lap siding down to about 1.5 ft below the main floor, over the lower level's brick (back photo)
-  W({lv:3,x0:14.2,z0:0,x1:43.8,z1:0,t:TE,y0:-2.5,y1:8.3,ops:[win(22.05,9.6,E3,1.4,7.3,5),win(37,5.8,E3,1.4,7.3,3)],ext:{side:-1,mat:'sidingWhite'},bb:[[E3,1]],paint:[{side:1,a0:32.0,a1:43.5,y0:0,y1:8}]});
+  W({lv:3,x0:14.2,z0:0,x1:43.8,z1:0,t:TE,y0:-2.5,y1:8.3,ops:[{...win(22.05,9.6,E3,.9,7.3,5),nt:1},{...win(37,5.8,E3,.9,7.3,3),nt:1}],ext:{side:-1,mat:'sidingWhite'},bb:[[E3,1]],paint:[{side:1,a0:32.0,a1:43.5,y0:0,y1:8},{side:1,a0:14.45,a1:31.6,y0:E3,y1:CEIL[3],mat:'wallGreige'}]});   // (nt: one tall pane per sash, no bar across the top)
   W({lv:3,x0:43.8,z0:0,x1:43.8,z1:10.6,t:TE,y0:-1,y1:8.3,ops:[op('slide',5.3,6.0,E3,6.9,{isNew:true})],ext:{side:1,mat:'sidingWhite'},bb:[[E3,-1]],paint:[{side:-1,a0:0.3,a1:10.3,y0:0,y1:8}],
     cur:{ops:[]}});   // (as it stands: a plain wall, no door to the deck)
   W({lv:3,x0:35.6,z0:10.6,x1:43.8,z1:10.6,t:0.5,y0:-1,y1:8.6,bb:[[E3,-1],[E3,1]],paint:[{side:-1,a0:35.6,a1:43.5,y0:0,y1:8}]});
@@ -136,7 +136,7 @@ function buildSpec(){
   W({lv:1,x0:25,z0:19.6,x1:28,z1:19.6,y0:-13.5,y1:-5.5,ops:[door(26.55,2.6,E1,[1,1])],bb:[[E1,1]]});
   W({lv:1,x0:28,z0:17.1,x1:28,z1:19.6,y0:-13.5,y1:-5.5});
   W({lv:1,x0:35.9,z0:0,x1:35.9,z1:9.2,y0:-13.5,y1:-5.5,ops:[op('open',5.1,6.0,E1,6.9)],paint:[{side:-1,a0:0.3,a1:9.2,y0:E1,y1:CEIL[1],mat:'slatePaint'}]});
-  W({lv:3,x0:31.8,z0:0.3,x1:31.8,z1:12.8,y0:0,y1:8,ops:[op('open',5.3,8.0,E3,7.0)],bb:[[E3,-1],[E3,1]],paint:[{side:1,a0:0.3,a1:12.4,y0:0,y1:8}]});
+  W({lv:3,x0:31.8,z0:0.3,x1:31.8,z1:12.8,y0:0,y1:8,ops:[op('open',5.3,8.0,E3,7.0)],bb:[[E3,-1],[E3,1]],paint:[{side:1,a0:0.3,a1:12.4,y0:0,y1:8},{side:-1,a0:0.3,a1:12.4,y0:E3,y1:CEIL[3],mat:'wallGreige'}]});
   W({lv:3,x0:23.6,z0:19.6,x1:23.6,z1:31.6,y0:0,y1:8,bb:[[E3,-1]]});
   W({lv:3,x0:20.0,z0:19.6,x1:20.0,z1:26.2,t:0.3,y0:0,y1:8,ops:[op('closet',22.9,5.8,E3,6.9)],bb:[[E3,1]]});
   W({lv:3,x0:18.5,z0:26.2,x1:20.0,z1:26.2,t:0.3,y0:0,y1:8,bb:[[E3,1]]});
@@ -145,29 +145,29 @@ function buildSpec(){
   // ---------- ADDITION (new, level 2) ----------
   const A={x0:-21.5,x1:0,z0:-1.65,z1:32.5},AC=0.44;   // (AC: the outer face of the cladding, past a wall's centre line; the walls meeting at each outside corner run to it so the corners meet square)
   PH='a';
-  W({lv:2,x0:A.x0-AC,z0:A.z0,x1:AC,z1:A.z0,t:TE,y0:-5.5,y1:3.95,isNew:true,ops:[win(-17.3,5.6,E2,1.0,7.6,2),win(-10.25,5.5,E2,1.0,7.6,2),win(-3.1,5.6,E2,1.0,7.6,2)],ext:{side:-1,mat:'addExt'},bb:[[E2,1]]});
-  W({lv:2,x0:0,z0:A.z0-AC,x1:0,z1:0,t:TE,y0:-5.5,y1:3.95,isNew:true,ext:{side:1,mat:'addExt'}});
-  W({lv:2,x0:A.x0,z0:A.z0-AC,x1:A.x0,z1:A.z1+AC,t:TE,y0:-5.5,y1:3.9,isNew:true,ops:[win(1.55,3.7,E2,1.0,7.6,2),win(5.65,3.9,E2,1.0,7.6,2),win(9.6,3.7,E2,1.0,7.6,2),win(26.15,4.3,E2,3.0,7.0,2)],ext:{side:-1,mat:'addExt'},bb:[[E2,1]],
+  W({lv:2,x0:A.x0-AC,z0:A.z0,x1:AC,z1:A.z0,t:TE,y0:-5.5,y1:4.7,isNew:true,ops:[win(-17.3,5.6,E2,1.0,7.6,2),win(-10.25,5.5,E2,1.0,7.6,2),win(-3.1,5.6,E2,1.0,7.6,2)],ext:{side:-1,mat:'addExt'},bb:[[E2,1]]});
+  W({lv:2,x0:0,z0:A.z0-AC,x1:0,z1:0,t:TE,y0:-5.5,y1:4.7,isNew:true,ext:{side:1,mat:'addExt'}});
+  W({lv:2,x0:A.x0,z0:A.z0-AC,x1:A.x0,z1:A.z1+AC,t:TE,y0:-5.5,y1:4.65,isNew:true,ops:[win(1.55,3.7,E2,1.0,7.6,2),win(5.65,3.9,E2,1.0,7.6,2),win(9.6,3.7,E2,1.0,7.6,2),win(26.15,4.3,E2,3.0,7.0,2)],ext:{side:-1,mat:'addExt'},bb:[[E2,1]],
     p2:{ops:[win(1.55,3.7,E2,1.0,7.6,2),win(5.65,3.9,E2,1.0,7.6,2),win(9.6,3.7,E2,1.0,7.6,2),win(17.0,3.7,E2,1.0,7.6,2),win(26.75,9.6,E2,2.0,6.8,4)]}});   // (plan 2: the office window behind the desk, the four-seasons windows' size (3.7' wide, 1' to 7.6'), and a run of windows along the bedroom)
-  W({lv:2,x0:A.x0-AC,z0:A.z1,x1:AC,z1:A.z1,t:TE,y0:-5.5,y1:4.6,isNew:true,ops:[Object.assign(win(-16.9,4.2,E2,2.0,6.8,2),{dh:true}),Object.assign(win(-10.9,4.2,E2,2.0,6.8,2),{dh:true}),Object.assign(win(-3.25,3.0,E2,2.0,6.8,2),{k:'frost',dh:true})],ext:{side:1,mat:'addExt'},bb:[[E2,-1]],
+  W({lv:2,x0:A.x0-AC,z0:A.z1,x1:AC,z1:A.z1,t:TE,y0:-5.5,y1:5.35,isNew:true,ops:[Object.assign(win(-16.9,4.2,E2,2.0,6.8,2),{dh:true}),Object.assign(win(-10.9,4.2,E2,2.0,6.8,2),{dh:true}),Object.assign(win(-3.25,3.0,E2,2.0,6.8,2),{k:'frost',dh:true})],ext:{side:1,mat:'addExt'},bb:[[E2,-1]],
     p2:{ops:[Object.assign(win(-13.9,4.0,E2,2.0,6.8,2),{dh:true}),Object.assign(win(-8.1,4.0,E2,2.0,6.8,2),{dh:true})]}});   // (plan 2: the bedroom's two windows)
-  W({lv:2,x0:0,z0:31.6,x1:0,z1:A.z1+AC,t:TE,y0:-5.5,y1:4.6,isNew:true,ext:{side:1,mat:'addExt'}});
-  W({lv:2,x0:A.x0,z0:12.9,x1:-4.9,z1:12.9,y0:-4.5,y1:4.0,isNew:true,bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:0,z0:31.6,x1:0,z1:A.z1+AC,t:TE,y0:-5.5,y1:5.35,isNew:true,ext:{side:1,mat:'addExt'}});
+  W({lv:2,x0:A.x0,z0:12.9,x1:-4.9,z1:12.9,y0:-4.5,y1:4.75,isNew:true,bb:[[E2,-1],[E2,1]]});
   // plan 1: entry, walk-in closet (9'), the primary bedroom on the outside walls and the bath beside the existing bedroom
   PH='1';
-  W({lv:2,x0:-12.6,z0:12.9,x1:-12.6,z1:18.4,y0:-4.5,y1:3.5,isNew:true,ops:[op('open0',15.5,2.9,E2,6.9)]});
-  W({lv:2,x0:-4.9,z0:12.9,x1:-4.9,z1:18.4,y0:-4.5,y1:3.5,isNew:true,ops:[op('open0',15.6,3.8,E2,7.0)]});
-  W({lv:2,x0:A.x0,z0:18.4,x1:-12.6,z1:18.4,y0:-4.5,y1:3.5,isNew:true,bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:-12.6,z0:12.9,x1:-12.6,z1:18.4,y0:-4.5,y1:4.25,isNew:true,ops:[op('open0',15.5,2.9,E2,6.9)]});
+  W({lv:2,x0:-4.9,z0:12.9,x1:-4.9,z1:18.4,y0:-4.5,y1:4.25,isNew:true,ops:[op('open0',15.6,3.8,E2,7.0)]});
+  W({lv:2,x0:A.x0,z0:18.4,x1:-12.6,z1:18.4,y0:-4.5,y1:4.25,isNew:true,bb:[[E2,-1],[E2,1]]});
   // (the gallery door is hinged on the office side, so it opens flat against the office wall, clear of the way to the bath)
-  W({lv:2,x0:-7.5,z0:18.4,x1:0,z1:18.4,y0:-4.5,y1:3.5,isNew:true,bb:[[E2,-1],[E2,1]]});   // (runs 2.6' past the entry's east wall: the bath's north wall)
-  W({lv:2,x0:-7.5,z0:18.4,x1:-7.5,z1:A.z1,y0:-4.5,y1:3.5,isNew:true,ops:[door(19.95,2.4,E2,[-1,1])],bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:-7.5,z0:18.4,x1:0,z1:18.4,y0:-4.5,y1:4.25,isNew:true,bb:[[E2,-1],[E2,1]]});   // (runs 2.6' past the entry's east wall: the bath's north wall)
+  W({lv:2,x0:-7.5,z0:18.4,x1:-7.5,z1:A.z1,y0:-4.5,y1:4.25,isNew:true,ops:[door(19.95,2.4,E2,[-1,1])],bb:[[E2,-1],[E2,1]]});
   // plan 2 (the owner's office plan): an office behind the four-seasons room, a door from the gallery into the bedroom's entry, windows along
   // the bedroom's west wall; the existing bedroom (x 0.3-11.2, with its old closet) becomes the primary bath (the owner's layout): a 44" closet on its addition side,
   // the toilet on the family-room wall, two vanities facing each other, and a glassed wet room (tub and shower) across the window wall
   PH='2';
-  W({lv:2,x0:-4.9,z0:12.9,x1:-4.9,z1:21.0,y0:-4.5,y1:3.5,isNew:true,ops:[door(15.9,2.8,E2,[-1,-1])],bb:[[E2,-1],[E2,1]]});
-  W({lv:2,x0:A.x0,z0:21.0,x1:-4.9,z1:21.0,y0:-4.5,y1:3.5,isNew:true,bb:[[E2,-1],[E2,1]]});
-  W({lv:2,x0:-4.9,z0:18.4,x1:0,z1:18.4,y0:-4.5,y1:3.5,isNew:true,ops:[door(-3.3,2.8,E2,[-1,1])],bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:-4.9,z0:12.9,x1:-4.9,z1:21.0,y0:-4.5,y1:4.25,isNew:true,ops:[door(15.9,2.8,E2,[-1,-1])],bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:A.x0,z0:21.0,x1:-4.9,z1:21.0,y0:-4.5,y1:4.25,isNew:true,bb:[[E2,-1],[E2,1]]});
+  W({lv:2,x0:-4.9,z0:18.4,x1:0,z1:18.4,y0:-4.5,y1:4.25,isNew:true,ops:[door(-3.3,2.8,E2,[-1,1])],bb:[[E2,-1],[E2,1]]});
   W({lv:2,x0:0.3,z0:23.2,x1:4.4,z1:23.2,y0:-4.5,y1:3.5,isNew:true,ops:[op('closet',2.15,2.6,E2,6.9)],bb:[[E2,-1],[E2,1]]});
   W({lv:2,x0:4.2,z0:23.0,x1:4.2,z1:31.6,y0:-4.5,y1:3.5,isNew:true,bb:[[E2,-1],[E2,1]]});
   PH='a';
@@ -191,7 +191,7 @@ function buildSpec(){
   // ---------- CEILINGS ----------
   C(1,0,44.6,0,15.7); C(1,0,14.2,15.7,31.6); C(1,25,35.9,15.7,31.6); C(1,14.2,25,19.6,31.6); C(2,0,14.2,0,31.6); C(2,14.2,18.5,19.6,31.6); C(3,14.2,43.8,0,10.6); C(3,18.5,35.6,10.6,31.6); C(3,14.2,19.2,10.6,15.7);
   C(4,0,14.2,0,31.6); C(4,14.2,19.2,15.7,19.6); C(4,12.2,18.5,19.6,31.6);
-  PH='a';C(2,-21.5,0,12.9,32.5);PH=null; C(3,35.6,54.1,10.6,31.6,8);
+  PH='a';C(2,-21.5,0,12.9,32.5,CEIL[2]+.75);PH=null; C(3,35.6,54.1,10.6,31.6,8);
 
   // ---------- ROOMS ----------
   R(1,'Recreation room',"18'5\" × 31'4\"",0.3,18.5,15.7,31.3); R(1,'Recreation room','',0.3,14.7,0.3,15.7);

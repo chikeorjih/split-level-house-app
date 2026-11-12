@@ -60,7 +60,7 @@ async function edit(req, res, url) {
             m.place = Object.assign({}, m.place, { x: Math.round(it.x * 100) / 100, z: Math.round(it.z * 100) / 100, lv: it.lv, ry: Math.round(it.ry) }); delete m.place.turn; done.push(it.key); }
           text = JSON.stringify(man, null, 2) + '\n'; }
         else for (const it of list.sort((a, b) => a.line - b.line || b.col - a.col)) {
-          try { text = moveT(text, Number(it.line), Number(it.col), it.x, it.z, it.ry, f).text; done.push(it.key); } catch (e) { failed.push({ key: it.key, error: e.message }); } }
+          try { text = moveT(text, Number(it.line), Number(it.col), it.x, it.z, it.ry, f, it.kind === 'TW' ? { y: Number(it.y), rw: Number(it.rw) } : null).text; done.push(it.key); } catch (e) { failed.push({ key: it.key, error: e.message }); } }
         if (text !== cur.text) files.push({ file: f, before: cur.text, after: text, crlf: cur.crlf }); }
       for (const f of files) writeText(path.join(root, f.file), f.after, f.crlf);
       if (files.length) UNDO.push({ files: files.map(({ file, before, after }) => ({ file, before, after })), removed: done.length + ' furniture moves' });

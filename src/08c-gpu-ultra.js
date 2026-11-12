@@ -64,7 +64,9 @@ function gpuGiIrr(q,n){const {vec2,vec3,clamp,floor,min,mix,max}=GPU_PASS,N=npU(
 if(window.GPU){const PLM=THREE.PhysicalLightingModel.prototype,ind=PLM.indirect;
   PLM.indirect=function(builder){const m=builder.material;
     if(m&&m.userData&&m.userData.gi){const {positionWorld,normalWorld,mix,float}=GPU_PASS,ctx=builder.context,q=positionWorld.add(normalWorld.mul(.5)),inR=gpuRoomIn(q).mul(npU(GI_U.uGI));
-      ctx.irradiance.assign(mix(ctx.irradiance,gpuGiIrr(q,normalWorld).mul(npU(GI_U.giGain)),inR));ctx.iblIrradiance.mulAssign(float(1).sub(inR));}
+      const {vec3,dot}=GPU_PASS,lw=vec3(.2126,.7152,.0722),sky=npU(GI_U.giSky),g0=gpuGiIrr(q,normalWorld).mul(npU(GI_U.giGain)),
+        gi=mix(g0,sky.mul(dot(g0,lw).div(dot(sky,lw))),npU(GI_U.giCool));   // (the preset's cool daylight, same luminance: see coolTint)
+      ctx.irradiance.assign(mix(ctx.irradiance,gi,inR));ctx.iblIrradiance.mulAssign(float(1).sub(inR));}
     return ind.call(this,builder);};}
 // ---------- sunbeams ----------
 function gpuVol(){const {vec4,float,uv,Loop,select,normalize,length,min,mix,step,dot,pow,screenCoordinate}=GPU_PASS;

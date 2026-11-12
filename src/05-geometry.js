@@ -161,7 +161,8 @@ function openingBuild(w,o,ax,c,t,tag,B){const B0=B;
       const n=o.n||1,pw=(o.w-2*J)/n;
       for(let i=1;i<n;i++){const a=oa0+J+i*pw;half('trim',true,a-.06,a+.06,y0,y1,.12);half(XM,false,a-.06,a+.06,y0,y1,.12);}
       if(o.dh){const ym=(y0+y1)/2;half('trim',true,oa0,oa1,ym-.07,ym+.07,.1);half(XM,false,oa0,oa1,ym-.07,ym+.07,.1);}
-      else if(o.k==='win'&&o.y1-o.y0>5){half('trim',true,oa0,oa1,y1-1.25,y1-1.15,.1);half(XM,false,oa0,oa1,y1-1.25,y1-1.15,.1);}
+      else if(o.k==='win'&&o.y1-o.y0>5&&!o.nt){   // (nt: no bar across the top)
+        half('trim',true,oa0,oa1,y1-1.25,y1-1.15,.1);half(XM,false,oa0,oa1,y1-1.25,y1-1.15,.1);}
       glassP(oa0+J,oa1-J,y0+J,y1-J,o.k==='frost'?'frost':'glass');
       B('trim',oa0-.1,oa1+.1,Math.min(c,c-xs*(t/2+.12)),Math.max(c,c-xs*(t/2+.12)),y0-.06,y0+.02);
       if(hasExt&&(w.ext.mat==='brick'||w.ext.mat==='addExt')){const f=c+ext*(t/2);const skTop=w.ext.y1!==undefined?w.ext.y1:w.y1,AX=w.ext.mat==='addExt';

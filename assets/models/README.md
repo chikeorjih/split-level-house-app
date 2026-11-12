@@ -36,6 +36,9 @@ They load from the dev server (`npm run dev`) and in the single-file build, whic
   - `turn`: extra degrees added to the replaced piece's rotation.
   - `y` or `dy`: floor height, or an offset from it.
 - **`orient`:** degrees to stand the model upright and face it forward before anything else is applied. Use `x: -90` for Z-up models and `y: 90` when width and depth are swapped.
+- **`choice`, `choiceLabel`:** models sharing a `choice` name stand in the same place, one at a time, switched by Arrange mode's Model chips (the family-room sectionals, the dining tables). An entry with **`piece`** (a `T(...)` name) and no `file` keeps that modelled piece as one of the alternatives (the walnut dining table).
+- **`roughness`:** sets the roughness of every material in the model (for a file that has none and renders matte; the MCM dining table uses 0.3).
+- **`publish: false`:** the model loads in the dev app but is left out of the single-file build, to keep the page under 16 MB (the Russell, Delray and Lottie living-room chairs).
 - **`enabled: false`** turns a model off without deleting it, and **`collide: false`** stops it blocking the walk.
 
 ## Checking

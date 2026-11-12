@@ -341,3 +341,16 @@ html.touring canvas{pointer-events:none}
 /* addition floor plan switch, beside Current / Addition (shown with the addition) */
 #bar .seg.st:has(+.seg.pl:not([hidden])){margin-right:0}#bar .seg.pl[hidden]{display:none}
 html.phone #bar .seg.st+.seg.pl{margin-left:0}
+
+/* the Tools group's Arrange furniture and Debug IDs buttons, and the buttons in their panels: solid and readable on the frosted glass */
+#tArrange,#tDebug{flex:1;text-align:center;white-space:nowrap;font-size:13px;font-weight:600;padding:7px 10px;color:var(--ink);background:#fff;border:1px solid rgba(60,64,110,.35);box-shadow:0 1px 2px rgba(20,24,60,.12)}
+#tArrange:hover,#tDebug:hover{border-color:var(--accent);color:var(--accent)}
+#tArrange[aria-pressed="true"],#tDebug[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tArrange:not([aria-pressed="true"]),:root:not([data-theme="light"]) #tDebug:not([aria-pressed="true"]){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}}
+:root[data-theme="dark"] #tArrange:not([aria-pressed="true"]),:root[data-theme="dark"] #tDebug:not([aria-pressed="true"]){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}
+#arr .chip,#dbg .chip{font-size:12.5px;font-weight:500;color:var(--ink);background:#fff;border:1px solid rgba(60,64,110,.3);box-shadow:0 1px 2px rgba(20,24,60,.1)}
+#arr .chip:hover,#dbg .chip:hover{border-color:var(--accent);color:var(--accent)}
+#arr .chip.on,#arr .chip[aria-pressed="true"],#dbg .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#dbg .chip.danger{color:#b8321f;border-color:#c2412d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#arr,#dbg) .chip:not(.on):not([aria-pressed="true"]){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}}
+:root[data-theme="dark"] :is(#arr,#dbg) .chip:not(.on):not([aria-pressed="true"]){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}

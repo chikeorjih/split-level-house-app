@@ -204,7 +204,7 @@ function buildScene(){
   makeMaterials();
   for(const k in MAT){const m=MAT[k];if(m.clippingPlanes)m.clipShadows=true;}
   buildHouse();buildFurniture();buildSiteHard();
-  const NOSHADOW=new Set(['glass','light','flame','shade','frost','curtain']);
+  const NOSHADOW=new Set(['glass','light','flame','shade','shadeHang','frost','curtain']);
   for(const b of BUCKETS.values()){if(!b.p.length)continue;const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
     let mat=MAT[b.mat];if(!mat){console.warn('missing material',b.mat);mat=MAT.wall;}
@@ -212,7 +212,8 @@ function buildScene(){
   BUCKETS.clear();
   // each placed furniture piece becomes its own group, pivoting on its footprint centre, so it can be moved and turned
   for(const inst of INSTS){const bb=inst.grp;if(!inst.buckets.size||bb.isEmpty())continue;
-    const P0=new THREE.Vector3((bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2),grp=new THREE.Group();grp.position.copy(P0);grp.userData.inst=inst;inst.pivot0=P0;inst.group=grp;
+    const P0=new THREE.Vector3((bb.min.x+bb.max.x)/2,inst.wall?(bb.min.y+bb.max.y)/2:bb.min.y,(bb.min.z+bb.max.z)/2),grp=new THREE.Group();grp.position.copy(P0);grp.userData.inst=inst;inst.pivot0=P0;inst.group=grp;
+    if(inst.wall&&inst.rw0)grp.quaternion.setFromAxisAngle(wallN(inst),inst.rw0);   // (a wall piece pivots on its centre and keeps its turn in the wall's plane)
     for(const b of inst.buckets.values()){const pos=new Float32Array(b.p.length);for(let i=0;i<b.p.length;i+=3){pos[i]=b.p[i]-P0.x;pos[i+1]=b.p[i+1]-P0.y;pos[i+2]=b.p[i+2]-P0.z;}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
       const mat=MAT[b.mat]||MAT.wall,m=new THREE.Mesh(g,mat);m.userData.baseMat=mat;m.userData.tag=b.tag;m.userData.inst=inst;m.castShadow=!NOSHADOW.has(b.mat);m.receiveShadow=b.mat!=='glass';if(b.mat==='glass')m.renderOrder=2;grp.add(m);}
@@ -226,7 +227,7 @@ function buildScene(){
   for(const t in TAGS){if(!WASH_TAGS.includes(tagBase(t)))continue;for(const m of meshesOf(t)){if(m.material===MAT.soilTop)m.receiveShadow=false;if(Array.isArray(m.material)||m.material===MAT.soilTop)continue;m.material=washOf(m.material,tagBase(t)==='grass'?'calm':m.material===MAT.grass?'sage':'pale');m.userData.baseMat=m.material;}}
   LOOK.hemi=new THREE.HemisphereLight(0xe3edf7,0x5e5444,.12);LOOK.amb=new THREE.AmbientLight(0xfff6ea,.05);scene.add(LOOK.hemi,LOOK.amb);
   // cut-section fill: back faces show as solid dark wherever the cutaway slices through something
-  const TWM=new THREE.MeshBasicMaterial({color:0x353a40,side:THREE.BackSide,clippingPlanes:CLIPS});const NOTWIN=new Set(['glass','frost','light','flame','shade','curtain','plantGreen','chain','mirror']);
+  const TWM=new THREE.MeshBasicMaterial({color:0x353a40,side:THREE.BackSide,clippingPlanes:CLIPS});const NOTWIN=new Set(['glass','frost','light','flame','shade','shadeHang','curtain','plantGreen','chain','mirror']);
   for(const tag in TAGS){const tb=tagBase(tag);if(tb==='roof'||tb[0]==='C'||tb==='site'||tb==='trees'||tb==='grass')continue;for(const m of meshesOf(tag)){if(NOTWIN.has(Object.keys(MAT).find(k=>MAT[k]===m.material)))continue;
       const tw=new THREE.Mesh(m.geometry,TWM);tw.userData.twinOf=m;tw.userData.isTwin=true;tw.visible=false;TWINS.push(tw);(m.parent&&m.parent!==scene?m.parent:scene).add(tw);}}
   sun=new THREE.DirectionalLight(0xfff0d8,1.75);sun.position.set(-48,95,62).add(new THREE.Vector3(16,-5,15));sun.target.position.set(16,-5,15);
@@ -330,7 +331,7 @@ function setDiorama(on){DIO.on=on;const k=on?1:-1e5;
 // their own shadows. A level's merged mesh is used only while all its pieces are shown in full (not faded or hidden), is set aside
 // while a piece is dragged, and is rebuilt after a move or once the imported models are in.
 const FURN_SH={tags:new Map(),sig:'',mat:null};
-const furnShadowSig=()=>INSTS.length+'|'+(MODELS_READY?1:0)+'|'+INSTS.map(i=>(i.dx||0).toFixed(3)+','+(i.dz||0).toFixed(3)+','+(i.ry||0).toFixed(4)+(i.variant?','+i.variant:'')+(i.hiddenByVariant?',h':'')+(i.hiddenByChoice?',c':'')).join(';');
+const furnShadowSig=()=>INSTS.length+'|'+(MODELS_READY?1:0)+'|'+INSTS.map(i=>(i.dx||0).toFixed(3)+','+(i.dz||0).toFixed(3)+','+(i.ry||0).toFixed(4)+(i.wall?','+(i.dy||0).toFixed(3)+','+(i.rw||0).toFixed(4):'')+(i.variant?','+i.variant:'')+(i.hiddenByVariant?',h':'')+(i.hiddenByChoice?',c':'')).join(';');
 function furnShadowBuild(){for(const e of FURN_SH.tags.values()){scene.remove(e.mesh);e.mesh.geometry.dispose();for(const o of e.src)o.castShadow=true;}FURN_SH.tags.clear();
   scene.updateMatrixWorld();const by=new Map();
   for(const i of INSTS){if(!i.group||!i.group.traverse)continue;i.group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!(o.castShadow||o.userData.furnCast))return;const m=o.material;
@@ -569,7 +570,7 @@ function buildUI(){
   $('tDebug').addEventListener('click',dbgToggle);$('tArrange').addEventListener('click',arrToggle);
   $('arrL').addEventListener('click',()=>arrTurn(15));$('arrR').addEventListener('click',()=>arrTurn(-15));$('arr90').addEventListener('click',()=>arrTurn(90));
   $('arrReset').addEventListener('click',()=>arrReset(ARR.sel));$('arrDone').addEventListener('click',()=>arrSelect(null));$('arrCopy').addEventListener('click',()=>arrCopy(false));
-  $('arrCopyAll').addEventListener('click',()=>arrCopy(true));$('arrBake').addEventListener('click',arrBake);$('arrResetAll').addEventListener('click',()=>{for(const i of INSTS)if(i.dx||i.dz||i.ry)arrReset(i);});$('dbgCopy').addEventListener('click',dbgCopy);$('dbgDel').addEventListener('click',dbgDelete);$('dbgClose').addEventListener('click',()=>dbgSelect(null));
+  $('arrCopyAll').addEventListener('click',()=>arrCopy(true));$('arrBake').addEventListener('click',arrBake);$('arrResetAll').addEventListener('click',()=>{for(const i of INSTS)if(isMoved(i))arrReset(i);});$('dbgCopy').addEventListener('click',dbgCopy);$('dbgDel').addEventListener('click',dbgDelete);$('dbgClose').addEventListener('click',()=>dbgSelect(null));
   // the side panels sit just under the top bar, however many rows it wraps to
   {const bar=$('bar'),f=()=>document.documentElement.style.setProperty('--barB',(bar.getBoundingClientRect().bottom+12)+'px');if(window.ResizeObserver)new ResizeObserver(f).observe(bar);f();}
   document.querySelectorAll('.seg button[data-state]').forEach(b=>b.addEventListener('click',()=>setHouseState(b.dataset.state)));document.querySelectorAll('.seg button[data-plan]').forEach(b=>b.addEventListener('click',()=>setHousePlan(b.dataset.plan)));
@@ -657,6 +658,7 @@ async function loadTextureOverrides(){if(!/^https?:/.test(location.protocol))ret
   // "cropTop": a fraction of the image's height cut off its top edge, for photos with a stray strip there (keep it a whole number of rows so the tile still wraps)
   const crop=(tx,f)=>{const im=tx.image,h=Math.round(im.height*(1-f)),[c,g]=cv(im.width,h);g.drawImage(im,0,im.height-h,im.width,h,0,0,im.width,h);tx.dispose();return new THREE.CanvasTexture(c);};
   // "saturate": a factor for the colour map's saturation (1 = unchanged, .85 = 15% less); "brightness": the same for its brightness
+  // "relief": a strength; the normal map is made from the photo itself (light = raised), for carved pile and braids ("reliefInvert": dark = raised)
   // "color": the material's tint once the photo is on (its MAT colour is the stand-in until then, and multiplies the photo otherwise)
   const satur=(tx,t)=>{const im=tx.image,[c,g]=cv(im.width,im.height);g.filter=(t.saturate!==undefined?'saturate('+t.saturate+') ':'')+(t.brightness!==undefined?'brightness('+t.brightness+')':'');g.drawImage(im,0,0);tx.dispose();return new THREE.CanvasTexture(c);};
   const paint=(tx,col)=>{const im=tx.image,[c,g]=cv(im.width,im.height);g.filter='grayscale(1) contrast(.4) brightness(2.1)';g.drawImage(im,0,0);g.filter='none';
@@ -664,7 +666,8 @@ async function loadTextureOverrides(){if(!/^https?:/.test(location.protocol))ret
   const L=new THREE.TextureLoader(),load=(f,t,srgb)=>new Promise(res=>{if(!f)return res(null);L.load('assets/textures/'+f,tx=>{if(t.cropTop)tx=crop(tx,t.cropTop);if(srgb&&t.paint)tx=paint(tx,t.paint);if(srgb&&(t.saturate!==undefined||t.brightness!==undefined))tx=satur(tx,t);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;const ft=t.repeatFt||4;tx.repeat.set(1/ft,1/(t.repeatFtY||ft));
     if(t.rotateDeg){tx.center.set(.5,.5);tx.rotation=t.rotateDeg*Math.PI/180;}if(srgb)tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=MAXANISO;res(tx);},undefined,()=>{console.warn('texture override not found: '+f);res(null);});});
   let ti=0;for(const t of list){LD.stage('textures',(++ti)+' of '+list.length,(ti-1)/list.length);const m=MAT[t.material];if(!m){console.warn('unknown material in manifest: '+t.material);continue;}
-    const [mp,nm,rm]=await Promise.all([load(t.map,t,true),load(t.normal,t,false),load(t.roughness,t,false)]);if(mp)m.map=mp;if(mp&&t.color)m.color.set(t.color);if(mp&&t.selfLit){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=mp;m.emissiveIntensity=t.selfLit;}if(nm){m.normalMap=nm;const k=t.normalScale!==undefined?t.normalScale:.5;m.normalScale.set(k,k);}if(rm)m.roughnessMap=rm;if(t.roughnessValue!==undefined)m.roughness=t.roughnessValue;npApply(m);m.needsUpdate=true;}
+    const [mp,nm,rm]=await Promise.all([load(t.map,t,true),load(t.normal,t,false),load(t.roughness,t,false)]);if(mp)m.map=mp;if(mp&&t.color)m.color.set(t.color);if(mp&&t.selfLit){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=mp;m.emissiveIntensity=t.selfLit;}if(nm){m.normalMap=nm;const k=t.normalScale!==undefined?t.normalScale:.5;m.normalScale.set(k,k);}if(mp&&t.relief&&!nm){const im=mp.image,[c,g]=cv(im.width,im.height);g.drawImage(im,0,0);const n=normalFrom({image:c,repeat:mp.repeat,center:mp.center,rotation:mp.rotation},t.relief,!!t.reliefInvert);if(n){m.normalMap=n;const k=t.normalScale!==undefined?t.normalScale:1;m.normalScale.set(k,k);}}
+    if(rm)m.roughnessMap=rm;if(t.roughnessValue!==undefined)m.roughness=t.roughnessValue;npApply(m);m.needsUpdate=true;}
   applyAddExt(HOUSE.ext);refreshFades();dirty=true;}
 // (each stage is named on the loading screen as it is reached, through LOADUI in index.html; the page is given a frame to show it before
 // the long, blocking build)

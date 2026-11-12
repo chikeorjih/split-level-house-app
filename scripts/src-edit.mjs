@@ -149,16 +149,21 @@ export function fmtAngle(a) {
   const g = (p, q) => q ? g(q, p % q) : p, d = g(Math.abs(kk), 12), n = kk / d, m = 12 / d;
   return (n < 0 ? '-' : '') + 'Math.PI' + (Math.abs(n) !== 1 ? '*' + Math.abs(n) : '') + (m !== 1 ? '/' + m : '');
 }
-export function moveT(text, line, col, x, z, ry, file) {
+// a wall piece's TW(tag,x,y,z,ry,name,rw) call (wall = {y, rw}) also gets its height y and its turn in the wall's plane rw (the 7th argument)
+export function moveT(text, line, col, x, z, ry, file, wall) {
   const m = brackets(text), p = offsetOf(text, line, col), par = text.indexOf('(', p);
-  if (!/^T\s*\(/.test(text.slice(p, par + 1)) || m[par] < 0) throw new Error('the code at line ' + line + ' is not a T(...) furniture call');
+  if (!(wall ? /^TW\s*\(/ : /^T\s*\(/).test(text.slice(p, par + 1)) || m[par] < 0) throw new Error('the code at line ' + line + ' is not a ' + (wall ? 'TW' : 'T') + '(...) furniture call');
   const args = []; let i = par + 1, s = i;
-  while (i < m[par]) { const c = text[i]; if ('([{'.includes(c) && m[i] >= 0) { i = m[i] + 1; continue; } if (c === ',') { args.push([s, i]); s = i + 1; } i++; }
+  while (i < m[par]) { const c = text[i]; if ('([{'.includes(c) && m[i] >= 0) { i = m[i] + 1; continue; }
+    if (c === "'" || c === '"' || c === '`') { i++; while (i < m[par] && text[i] !== c) i += text[i] === '\\' ? 2 : 1; i++; continue; }   // (a comma inside a name string isn't a separator)
+    if (c === ','){ args.push([s, i]); s = i + 1; } i++; }
   args.push([s, m[par]]);
   if (args.length < 4) throw new Error('the T(...) call at line ' + line + ' has fewer than four arguments');
   for (const k of [1, 3]) if (!NUM.test(text.slice(...args[k]))) throw new Error('its position is set by code (' + text.slice(...args[k]).trim() + '), not a number, so it has to be moved by hand');
   const rep = [[1, fmtNum(x)], [3, fmtNum(z)]];
   let out = text;
+  if (wall) { if (!NUM.test(text.slice(...args[2]))) throw new Error('its height is set by code, so it has to be moved by hand'); if (args.length < 6) throw new Error('the TW(...) call at line ' + line + ' needs its name argument');
+    rep.push([2, fmtNum(wall.y)]); if (args.length >= 7) rep.push([6, fmtAngle(wall.rw)]); else out = out.slice(0, args[5][1]) + ',' + fmtAngle(wall.rw) + out.slice(args[5][1]); }
   if (args.length >= 5) rep.push([4, fmtAngle(ry)]);
   else if (Math.abs(ry) > 1e-6) out = out.slice(0, args[3][1]) + ',' + fmtAngle(ry) + out.slice(args[3][1]);
   for (const [k, v] of rep.sort((a, b) => b[0] - a[0])) { const [a0, a1] = args[k], lead = text.slice(a0, a1).match(/^\s*/)[0]; out = out.slice(0, a0) + lead + v + out.slice(a1); }

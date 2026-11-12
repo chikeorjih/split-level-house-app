@@ -8,11 +8,11 @@ const DIRS={E:[.707,.707],S:[-.707,.707],W:[-.707,-.707],N:[.707,-.707]};
 // (white balance, shadow lift, saturation, contrast; css is the fast renderer's equivalent). Each time of day has its own character:
 // cool crisp morning, hard bright midday, warm afternoon, low orange golden hour, blue dusk with lamps on.
 const PRESETS={
-  morning:{label:'Morning',h:H2([DIRS.E[0],DIRS.E[1]],[DIRS.S[0]*.35,DIRS.S[1]*.35]),elev:19,sun:0xffcf9a,si:2.0,zen:0x4f80c8,hor:0xe2cdb6,gnd:0x3a3a30,exp:1.0,envE:.85,envI:.85,lamps:false,bloom:.13,hemi:.09,sky:.9,
+  morning:{label:'Morning',h:H2([DIRS.E[0],DIRS.E[1]],[DIRS.S[0]*.35,DIRS.S[1]*.35]),elev:19,sun:0xffcf9a,si:2.0,zen:0x4f80c8,hor:0xe2cdb6,gnd:0x3a3a30,exp:1.0,envE:.85,envI:.85,lamps:false,bloom:.13,hemi:.09,sky:.9,cool:.75,
     grade:{wb:[1.03,1,.95],lift:[.008,.012,.024],sat:1.07,con:1.1,css:'sepia(.05) saturate(1.07) contrast(1.1)'}},
-  midday:{label:'Midday',h:H2(DIRS.S,[0,0]),elev:64,sun:0xfff7ec,si:2.3,zen:0x2c69c6,hor:0xc6daee,gnd:0x3d3c33,exp:.92,envE:.9,envI:.95,lamps:false,bloom:.08,hemi:.09,sky:.8,
+  midday:{label:'Midday',h:H2(DIRS.S,[0,0]),elev:64,sun:0xfff7ec,si:2.3,zen:0x2c69c6,hor:0xc6daee,gnd:0x3d3c33,exp:.92,envE:.9,envI:.95,lamps:false,bloom:.08,hemi:.09,sky:.8,cool:.65,
     grade:{wb:[.99,1,1.02],lift:[0,0,.006],sat:1.09,con:1.13,css:'saturate(1.09) contrast(1.13)'}},
-  afternoon:{stc:[1,.98,.95],label:'Afternoon',h:H2(DIRS.S,[DIRS.W[0]*.9,DIRS.W[1]*.9]),elev:33,sun:0xffdbae,si:2.05,zen:0x5c8ccf,hor:0xe6dac8,gnd:0x4a4636,exp:1.0,envE:.95,envI:.9,lamps:false,bloom:.12,hemi:.13,sky:.95,
+  afternoon:{stc:[1,.98,.95],label:'Afternoon',h:H2(DIRS.S,[DIRS.W[0]*.9,DIRS.W[1]*.9]),elev:33,sun:0xffdbae,si:2.05,zen:0x5c8ccf,hor:0xe6dac8,gnd:0x4a4636,exp:1.0,envE:.95,envI:.9,lamps:false,bloom:.12,hemi:.13,sky:.95,cool:.65,
     grade:{wb:[1.045,1,.92],lift:[.012,.01,.004],sat:1.04,con:1.09,css:'sepia(.1) saturate(1.04) contrast(1.09)'}},
   golden:{stc:[1,.92,.84],label:'Golden hour',h:H2(DIRS.W,[DIRS.N[0]*.25,DIRS.N[1]*.25]),elev:8,sun:0xff9445,si:2.0,zen:0x4a67a8,hor:0xf2a66c,gnd:0x3a3026,exp:1.28,envE:.85,envI:.75,lamps:false,bloom:.26,hemi:.08,sky:.9,
     grade:{wb:[1.08,.98,.84],lift:[.02,.008,0],sat:1.15,con:1.15,css:'sepia(.18) saturate(1.18) contrast(1.15)'}},
@@ -70,10 +70,10 @@ function makeEnvs(P,name){const ce=ENV_CACHE[name];if(ce){SKY_ENV=ce.sky;ROOM_EN
   const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(40,48,24),SKY_MAT));const pmSave=SKY_MAT.uniforms.pm.value;SKY_MAT.uniforms.pm.value=0;
   const stSave=SKY_MAT.uniforms.st.value;SKY_MAT.uniforms.st.value=0;const nSky=pm.fromScene(es,0,.1,100).texture;SKY_MAT.uniforms.pm.value=pmSave;SKY_MAT.uniforms.st.value=stSave;
   // interior "room" environment: soft walls, bright windows, warm lamps at dusk
-  const rs=new THREE.Scene(),day=P.lamps?.12:1,B=(c)=>new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide}),F=(c)=>new THREE.MeshBasicMaterial({color:c});
+  const rs=new THREE.Scene(),day=P.lamps?.12:1,B=(c)=>new THREE.MeshBasicMaterial({color:coolTint(c,(P.cool||0)*.7),side:THREE.BackSide}),F=(c)=>new THREE.MeshBasicMaterial({color:c});
   const room=new THREE.Mesh(new THREE.BoxGeometry(26,10,26),[B(new THREE.Color(.32,.31,.29).multiplyScalar(day+.15)),B(new THREE.Color(.32,.31,.29).multiplyScalar(day+.15)),
     B(new THREE.Color(.5,.5,.48).multiplyScalar(day+.2)),B(new THREE.Color(.22,.15,.09).multiplyScalar(day+.2)),B(new THREE.Color(.32,.31,.29).multiplyScalar(day+.15)),B(new THREE.Color(.32,.31,.29).multiplyScalar(day+.15))]);rs.add(room);
-  const win=P.lamps?new THREE.Color(.32,.42,.85).multiplyScalar(.7):new THREE.Color(P.hor).lerp(new THREE.Color(P.zen),.4).multiplyScalar(3.2);
+  const win=P.lamps?new THREE.Color(.32,.42,.85).multiplyScalar(.7):coolTint(new THREE.Color(P.hor).lerp(new THREE.Color(P.zen),.4),P.cool||0).multiplyScalar(3.2);
   for(const [x,z,ry] of [[12.9,0,-Math.PI/2],[0,-12.9,0],[-12.9,4,Math.PI/2]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(9,5),F(win));m.position.set(x,.6,z);m.rotation.y=ry;rs.add(m);}
   if(P.lamps)for(const [x,z] of [[-5,-4],[6,5],[-3,7]]){const m=new THREE.Mesh(new THREE.SphereGeometry(.8,12,8),F(new THREE.Color(9,6.5,4)));m.position.set(x,3.5,z);rs.add(m);}
   const nRoom=pm.fromScene(rs,0,.1,100).texture;pm.dispose();
@@ -107,7 +107,7 @@ function updateLampPool(fo){const P=PRESETS[LOOK.preset],dim=lampsDim(),wd=!P.la
   const og=isUltra()?ULTRA.overhead:1;let sig=(on?(dim?'dim':wd?'walkday':'on'):'off')+og+phKey();for(const v of pick)sig+=';'+v.position.x.toFixed(2)+','+v.position.y.toFixed(2)+','+v.position.z.toFixed(2);
   if(sig===LAMP_SIG)return;LAMP_SIG=sig;kitchenLights();
   LOOK.lights.forEach((p,i)=>{const v=pick[i];if(v){p.position.copy(v.position);p.color.setHex(v.color);p.intensity=v.i*k*(/^(ceiling|pendant|chandelier)$/.test(v.k)?og:1);p.distance=v.d;}else p.intensity=0;});
-  MAT.shade.emissiveIntensity=P.lamps?1.4:(dim?.8:.35);MAT.shadeCeil.emissiveIntensity=P.lamps?1.4:(wd?1.6:dim?.8:.35);if(typeof syncDerived==='function')syncDerived();
+  MAT.shade.emissiveIntensity=P.lamps?1.4:(dim?.8:.35);MAT.shadeCeil.emissiveIntensity=P.lamps?1.4:(wd?1.6:dim?.8:.35);if(MAT.shadeHang)MAT.shadeHang.emissiveIntensity=MAT.shade.emissiveIntensity;if(typeof syncDerived==='function')syncDerived();
   if(isUltra())updateInteriorShadows();shadowDirty=true;dirty=true;}
 // ---------- kitchen lights: the recessed cans as downlights and the black drum's diffuser, on in every preset (as in the listing photo) ----------
 function buildKitchenLights(){LOOK.kitchen=[];const C=CEIL[3],warm=0xfff0d8;
@@ -125,6 +125,11 @@ function buildKitchenLights(){LOOK.kitchen=[];const C=CEIL[3],warm=0xfff0d8;
 const SKYL=[],SKY_E0=Math.sin(6*Math.PI/180),LIGHT_HQ={hemi:.25,env:.3,sun:.88,sunR:12};
 function buildSkyLights(){for(let j=0;j<3;j++){const L=new THREE.DirectionalLight(0xffffff,0);L.castShadow=true;L.shadow.mapSize.set(2048,2048);
     L.shadow.bias=-.0004;L.shadow.normalBias=.05;L.visible=false;scene.add(L,L.target);SKYL.push(L);}}
+// cool daylight in the room (preset cool, 0-1, the owner's "more blue ambient light" for morning, midday and afternoon): a colour moved toward a
+// clear-sky blue at the same luminance, so the ambient light, the window sky lights and the room reflections turn bluer without the room brightening
+const GI_COOL=.6;   // Ultra's probe light carries nearly all its indoor fill, so it takes 60% of the preset's cool to look like High quality
+const COOL_SKY=new THREE.Color(.42,.62,1),lumOf=c=>.2126*c.r+.7152*c.g+.0722*c.b;
+function coolTint(c,k){if(!k)return c;const L=lumOf(c);if(!(L>0))return c;return c.lerp(COOL_SKY.clone().multiplyScalar(L/lumOf(COOL_SKY)),k);}
 // sky colour in a direction, matching the sky shader without its sun glow
 function skyColorAt(d,out){const P=PRESETS[LOOK.preset],y=Math.max(d.y,0);out.setHex(P.hor).lerp(new THREE.Color(P.zen),Math.pow(y,.42));
   return out.add(new THREE.Color(P.hor).multiplyScalar(.22*Math.exp(-y*16)));}
@@ -156,11 +161,11 @@ function sunDirFor(P,out){const e=P.elev*Math.PI/180,t=(LOOK.sunTurn||0)*Math.PI
 function applyPreset(name){if(typeof giAbort==='function')giAbort();const P=PRESETS[name]||PRESETS.afternoon;LOOK.preset=name;
   sunDirFor(P,LOOK.sunDir);
   const u=SKY_MAT.uniforms;u.stc.value.fromArray(P.stc||[1,1,1]);u.sunDir.value.copy(LOOK.sunDir);u.zen.value.setHex(P.zen);u.hor.value.setHex(P.hor);u.gnd.value.setHex(P.gnd);u.sunCol.value.setHex(P.sun);u.sunI.value=P.lamps?.15:1;
-  sun.color.setHex(P.sun);sun.intensity=P.si;LOOK.hemi.intensity=P.hemi;LOOK.hemi.color.setHex(P.zen).lerp(new THREE.Color(1,1,1),.6);LOOK.amb.intensity=P.lamps?.03:.05;
+  sun.color.setHex(P.sun);sun.intensity=P.si;LOOK.hemi.intensity=P.hemi;LOOK.hemi.color.setHex(P.zen).lerp(new THREE.Color(1,1,1),.6);coolTint(LOOK.hemi.color,P.cool||0);GI_U.giCool.value=(P.cool||0)*GI_COOL;LOOK.amb.intensity=P.lamps?.03:.05;
   makeEnvs(P,name);
   // (outdoor materials take the sky map explicitly: since r163 a material using scene.environment ignores its envMapIntensity)
   for(const k in MAT){const m=MAT[k];if(!m||!m.isMeshStandardMaterial)continue;const ext=EXT_MATS.has(k);const had=!!m.envMap;m.envMap=ext?SKY_ENV:ROOM_ENV;m.envMapIntensity=ext?P.envE:P.envI;if(had!==!!m.envMap)m.needsUpdate=true;}
-  applyGrade();applyLightBalance();MAT.shade.emissiveIntensity=P.lamps?1.4:.35;if(MAT.ledStrip)MAT.ledStrip.emissiveIntensity=P.lamps?2.2:.1;MAT.light.emissiveIntensity=P.lamps?1.8:1.2;if(MAT.lightHang)MAT.lightHang.emissiveIntensity=MAT.light.emissiveIntensity;MAT.flame.emissiveIntensity=P.lamps?3.5:1.5;
+  applyGrade();applyLightBalance();MAT.shade.emissiveIntensity=P.lamps?1.4:.35;if(MAT.ledStrip)MAT.ledStrip.emissiveIntensity=P.lamps?2.2:.1;MAT.light.emissiveIntensity=P.lamps?1.8:1.2;if(MAT.lightHang)MAT.lightHang.emissiveIntensity=MAT.light.emissiveIntensity;if(MAT.shadeHang)MAT.shadeHang.emissiveIntensity=MAT.shade.emissiveIntensity;MAT.flame.emissiveIntensity=P.lamps?3.5:1.5;
   LAMP_SIG='';updateLampPool();
   kitchenLights();
   if(scene.fog)scene.fog.color.copy(fogColor(P));
@@ -320,7 +325,7 @@ function overridePass(cam,target,pick,glassOK,cutOK){const swap=[];
 function encPass(cam){overridePass(cam,PIPE.enc,m=>encOf(m.userData.base===MAT.glass?MAT.glass:m),true);}
 // ---------- the rooms as a volume: a texture over the house's plan, each texel holding the lowest floor and highest ceiling of the
 // rooms over it (decks, patios and walks left out), so a shader can tell whether a point is indoors
-const GI_U={uGI:{value:0},giGain:{value:1},tGIa:{value:null},giMin:{value:new THREE.Vector3()},giStep:{value:new THREE.Vector3(4,4.5,4)},giN:{value:new THREE.Vector3(1,1,1)},
+const GI_U={uGI:{value:0},giGain:{value:1},giCool:{value:0},giSky:{value:new THREE.Vector3(.42,.62,1)},tGIa:{value:null},giMin:{value:new THREE.Vector3()},giStep:{value:new THREE.Vector3(4,4.5,4)},giN:{value:new THREE.Vector3(1,1,1)},
   tRoom:{value:null},roomBox:{value:new THREE.Vector4(0,0,1,1)}};
 const ROOM_GLSL=`uniform sampler2D tRoom;uniform vec4 roomBox;
 float roomIn(vec3 q){vec2 u=(q.xz-roomBox.xy)/(roomBox.zw-roomBox.xy);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec4 m=texture2D(tRoom,u);
@@ -456,7 +461,7 @@ function renderHigh(cam){const n=PIPE.n,[w,h]=PIPE.size,P=PRESETS[LOOK.preset],p
   if(SKYL.length&&SKYL[0].visible&&isHQ()&&!preview){const c=sun.target.position,sc=sun.shadow.camera,d=new THREE.Vector3();
     for(let j=0;j<SKYL.length;j++){const L=SKYL[j],i=n*SKYL.length+j+1,y=SKY_E0+(1-SKY_E0)*halton(i,17),ph=6.2832*halton(i,19),r=Math.sqrt(1-y*y);
       d.set(r*Math.cos(ph),y,r*Math.sin(ph));L.position.copy(c).addScaledVector(d,230);L.target.position.copy(c);L.target.updateMatrixWorld();
-      skyColorAt(d,L.color);L.intensity=LOOK.skyI*(PRESETS[LOOK.preset].sky??1)*(walkDay()&&LOOK.preset==='midday'?WALK_WIN:1)/SKYL.length;
+      skyColorAt(d,L.color);coolTint(L.color,PRESETS[LOOK.preset].cool||0);L.intensity=LOOK.skyI*(PRESETS[LOOK.preset].sky??1)*(walkDay()&&LOOK.preset==='midday'?WALK_WIN:1)/SKYL.length;
       const s=L.shadow.camera;s.left=sc.left;s.right=sc.right;s.top=sc.top;s.bottom=sc.bottom;s.near=sc.near;s.far=sc.far;s.updateProjectionMatrix();}
     renderer.shadowMap.needsUpdate=true;}
   const ultra=isUltra()&&PIPE.enc,lres=ultraLights(n,!!ultra,n>0&&!preview);
@@ -528,7 +533,7 @@ function setQuality(q,why){if(typeof giAbort==='function')giAbort();
 // live; each preset and sun turn is kept once built.
 const GI={key:'',want:'',wantT:0,job:null,atlas:{},order:[],probes:null,N:null,cube:null,cubeRT:null,tmp:null};
 const GI_FRAG_PARS=ROOM_GLSL+`
-uniform float uGI,giGain;uniform sampler2D tGIa;uniform vec3 giMin,giStep,giN;
+uniform float uGI,giGain,giCool;uniform vec3 giSky;uniform sampler2D tGIa;uniform vec3 giMin,giStep,giN;
 vec4 giTap(float k,vec2 xz,float y){vec2 t=vec2(k*giN.x+xz.x+.5,y*giN.z+xz.y+.5);return texture2D(tGIa,t/vec2(4.*giN.x,giN.z*giN.y));}
 vec3 giIrr(vec3 q,vec3 n){vec3 g=clamp((q-giMin)/giStep,vec3(0.),giN-1.);float y0=floor(g.y),fy=g.y-y0,y1=min(y0+1.,giN.y-1.);
   vec3 L0=mix(giTap(0.,g.xz,y0),giTap(0.,g.xz,y1),fy).rgb,Lx=mix(giTap(1.,g.xz,y0),giTap(1.,g.xz,y1),fy).rgb,
@@ -536,7 +541,8 @@ vec3 giIrr(vec3 q,vec3 n){vec3 g=clamp((q-giMin)/giStep,vec3(0.),giN-1.);float y
   return max(vec3(0.),.886227*L0+1.023327*(Lx*n.x+Ly*n.y+Lz*n.z));}`;
 const GI_FRAG_APPLY=`
   if(uGI>0.){mat3 vT=transpose(mat3(viewMatrix));vec3 wp=vT*(-vViewPosition-viewMatrix[3].xyz),wn=normalize(vT*normal),q=wp+wn*.5;float inR=roomIn(q)*uGI;
-    if(inR>0.){irradiance=mix(irradiance,giIrr(q,wn)*giGain,inR);iblIrradiance*=1.-inR;}}`;
+    if(inR>0.){vec3 gi=giIrr(q,wn)*giGain;if(giCool>0.){vec3 lw=vec3(.2126,.7152,.0722);gi=mix(gi,giSky*(dot(gi,lw)/dot(giSky,lw)),giCool);}   // (the preset's cool daylight, same luminance)
+      irradiance=mix(irradiance,gi,inR);iblIrradiance*=1.-inR;}}`;
 // interior materials read the probe light (WebGL 2 only; off unless Ultra's grid is built). The patch joins any shader patch already there.
 function giPatch(m,k){if(window.GPU){if(m&&m.isMeshStandardMaterial&&!m.userData.gi&&!(k&&EXT_MATS.has(k))){m.userData.gi=true;m.needsUpdate=true;}return;}if(!m||!m.isMeshStandardMaterial||m.userData.gi||(k&&EXT_MATS.has(k))||!true)return;
   const o=m.onBeforeCompile,k0=m.customProgramCacheKey.call(m);m.userData.gi=true;
@@ -589,15 +595,15 @@ function giSlice(ms){const J=GI.job,N=GI.N,t0=performance.now(),P=PRESETS[LOOK.p
   LOOK.hemi.intensity=0;for(const L of SKYL)L.intensity=0;
   // glowing fixtures (cans, shades, LED strips, flames) captured dark: their light is already in the scene as real lights, and counting
   // their glow too made the rooms blow out once the room light came on, most of all in the evening
-  sv.glow=['light','lightHang','shade','shadeCeil','ledStrip','flame'].filter(k=>MAT[k]).map(k=>[MAT[k],MAT[k].emissiveIntensity]);
+  sv.glow=['light','lightHang','shade','shadeHang','shadeCeil','ledStrip','flame'].filter(k=>MAT[k]).map(k=>[MAT[k],MAT[k].emissiveIntensity]);
   for(const k in MAT){const m=MAT[k];if(!m||!m.isMeshStandardMaterial)continue;sv.env.push([m,m.envMapIntensity]);if(EXT_MATS.has(k))m.envMapIntensity=P.envE;else if(m.envMap)m.envMapIntensity=GI_OFF;}
-  for(const [m] of sv.glow)m.emissiveIntensity=GI_OFF;GI_U.uGI.value=J.pass>0?1:0;GI_U.tGIa.value=J.prev?J.prev.texture:null;GI_U.giGain.value=1;renderer.toneMapping=THREE.NoToneMapping;
+  for(const [m] of sv.glow)m.emissiveIntensity=GI_OFF;GI_U.uGI.value=J.pass>0?1:0;GI_U.tGIa.value=J.prev?J.prev.texture:null;GI_U.giGain.value=1;GI_U.giCool.value=0;renderer.toneMapping=THREE.NoToneMapping;
   try{while(J.i<GI.probes.length&&performance.now()-t0<ms){const pr=GI.probes[J.i++];updateLampPool(pr.p);SKY.position.copy(pr.p);GI.cube.position.copy(pr.p);GI.cube.update(renderer,scene);
       const u=SHP_MAT.uniforms;u.cube.value=GI.cubeRT.texture;
       const ac=renderer.autoClear;if(window.GPU)renderer.autoClear=false;
       for(let k=0;k<4;k++){u.k.value=k;const x=k*N.x+pr.ix,y=pr.iy*N.z+pr.iz;J.atlas.viewport.set(x,y,1,1);J.atlas.scissor.set(x,y,1,1);J.atlas.scissorTest=true;fs(SHP_MAT,J.atlas);}
       J.atlas.viewport.set(0,0,J.atlas.width,J.atlas.height);J.atlas.scissor.set(0,0,J.atlas.width,J.atlas.height);J.atlas.scissorTest=false;renderer.autoClear=ac;}}
-  finally{renderer.toneMapping=sv.tm;GI_U.uGI.value=sv.uGI;GI_U.giGain.value=giGainNow();GI_U.tGIa.value=sv.tGIa;for(const [m,v] of sv.env)m.envMapIntensity=v;SKYL.forEach((L,i)=>L.intensity=sv.skyl[i]);LOOK.hemi.intensity=sv.hemi;
+  finally{renderer.toneMapping=sv.tm;GI_U.uGI.value=sv.uGI;GI_U.giGain.value=giGainNow();GI_U.giCool.value=(PRESETS[LOOK.preset].cool||0)*GI_COOL;GI_U.tGIa.value=sv.tGIa;for(const [m,v] of sv.env)m.envMapIntensity=v;SKYL.forEach((L,i)=>L.intensity=sv.skyl[i]);LOOK.hemi.intensity=sv.hemi;
     LOOK.lights.forEach((q,i)=>{const o=sv.pool[i];q.position.copy(o[0]);q.color.setHex(o[1]);q.intensity=o[2];q.distance=o[3];});LAMP_SIG=sv.sig;for(const [m,v] of sv.glow)m.emissiveIntensity=v;MAT.shade.emissiveIntensity=sv.shade;
     if(scene.fog)scene.fog.density=sv.fog;if(DIO.grp)DIO.grp.visible=sv.dg;SKY_MAT.uniforms.st.value=sv.st;FAR_TREES.value=sv.far;CLIPS.forEach((c,i)=>c.constant=sv.clips[i]);
     if(!walk){ST.view=sv.view;ST.pending=sv.pending;ST.cutL=sv.cutL;retarget(true);}for(const [o,v] of sv.vis)o.visible=v;

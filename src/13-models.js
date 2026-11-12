@@ -27,6 +27,7 @@ async function loadModels(){
     if(!man||!man.models||!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();if(THREE.MeshoptDecoder)L.setMeshoptDecoder(THREE.MeshoptDecoder);   // (models compressed with gltfpack -c)
     const on=man.models.filter(q=>q.enabled!==false);let mi=0;
     for(const m of on){if(typeof LD!=='undefined')LD.stage('models',(++mi)+' of '+on.length,(mi-1)/on.length);
+      if(m.piece){choicePiece(m);continue;}
       const url=(window.__MODEL_FILES&&window.__MODEL_FILES[m.file])||('assets/models/'+m.file);
       try{const g=await new Promise((res,rej)=>L.load(url,res,undefined,rej));placeModel(m,g.scene);}catch(e){console.warn('model '+m.id+' failed to load',e);}}
     if(MODELS.length){retarget(true);updateSectionDisplay();variantsLoad();choicesLoad();arrLoad();shadowDirty=true;dirty=true;schedulePrewarm();}}
@@ -75,7 +76,7 @@ function placeModel(m,root){const o=m.orient||{},D=Math.PI/180,pl=m.place||{};
   // (under WebGPU the loader's materials are classic ones, whose clippingPlanes never become a mask, so the house's cuts and its state
   // wipe passed them by: each is copied into the node material of the same type first)
   const fix=mt=>{if(window.GPU&&!mt.isNodeMaterial&&THREE[mt.type]){const nm=new THREE[mt.type]();Object.getPrototypeOf(mt).copy.call(nm,mt);mt.dispose();mt=nm;}
-    mt.clippingPlanes=CLIPS;mt.clipShadows=true;if(mt.isMeshStandardMaterial){mt.envMap=ROOM_ENV;mt.envMapIntensity=P.envI;}MAT['model:'+m.id+':'+(n++)]=mt;if(typeof giPatch==='function')giPatch(mt);mt.needsUpdate=true;return mt;};
+    mt.clippingPlanes=CLIPS;mt.clipShadows=true;if(mt.isMeshStandardMaterial){mt.envMap=ROOM_ENV;mt.envMapIntensity=P.envI;if(m.roughness!==undefined){mt.roughness=m.roughness;mt.metalness=0;}}MAT['model:'+m.id+':'+(n++)]=mt;if(typeof giPatch==='function')giPatch(mt);mt.needsUpdate=true;return mt;};
   // a model without normals (a slimmed scan) gets smooth ones; without texture coordinates its texture can't be placed, so it takes the
   // manifest's colour instead
   const noUV=mt=>{if(mt.map){mt.map=null;mt.needsUpdate=true;}if(m.color)mt.color.set(m.color);};
@@ -85,6 +86,10 @@ function placeModel(m,root){const o=m.orient||{},D=Math.PI/180,pl=m.place||{};
       [].concat(c.material).forEach(mt=>{if(mt.isMeshStandardMaterial){mt.roughness=.88;mt.metalness=0;if(window.GPU)gpuCorduroy(mt,(m.walePitchIn||.2)/12/(sc.v?sc.v.x:sc.s),M);else corduroy(mt,(m.walePitchIn||.2)/12/(sc.v?sc.v.x:sc.s),M);}});}
     c.castShadow=c.receiveShadow=true;c.userData.tag=tag;c.userData.model=m.id;
     c.material=Array.isArray(c.material)?c.material.map(fix):fix(c.material);c.userData.baseMat=c.material;});
+  // throw pillows (manifest "pillows": [{mat, w, h, t inches; x, y, z feet in the model's frame: footprint centre on the floor, +z its front;
+  // lean back, turn and roll in degrees}]): smooth pillowGeo meshes in the model's group, so they move, turn and hide with it
+  for(const q of m.pillows||[]){const D=Math.PI/180,ms=new THREE.Mesh(pillowGeo(q.w/12,q.h/12,(q.t||5)/12),MAT[q.mat]||MAT.pillowCream);ms.position.set(q.x,q.y,q.z);
+    ms.rotation.set(-(q.lean||0)*D,(q.turn||0)*D,(q.roll||0)*D,'YXZ');ms.castShadow=ms.receiveShadow=true;ms.userData.tag=tag;ms.userData.model=m.id;ms.userData.baseMat=ms.material;outer.add(ms);}
   const hide=r=>{r.group.visible=false;r.hiddenByModel=true;for(const q of r.cols){const i=COLS.indexOf(q.c);if(i>=0)COLS.splice(i,1);}};if(rep)hide(rep);
   for(const nm of repNames.slice(1)){const c=INSTS.filter(i=>{const e=REG.get(i.okey)||{};return i.group&&(!i.hiddenByModel||m.choice)&&!i.isModel&&e.label===nm;});if(!c.length)console.warn('model '+m.id+': no furniture piece named "'+nm+'"');c.forEach(r=>{hide(r);if(rb)rb.union(new THREE.Box3().setFromObject(r.group));});}   // (the report compares the model with all of them together)
   addTag(tag,outer);outer.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(outer);
@@ -102,7 +107,7 @@ function modelReport(){const r2=v=>Math.round(v*100)/100,ro=o=>{const q={};for(c
   const ok=(spec,got)=>Math.abs(got-spec)<=Math.max(MODEL_TOL.in,spec*MODEL_TOL.pct);
   const ov=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0);
   const gap=(f,g)=>Math.hypot(Math.max(0,g.x0-f.x1,f.x0-g.x1),Math.max(0,g.z0-f.z1,f.z0-g.z1));
-  return MODELS.map(R=>{const {m,raw,sc,box,lv}=R,s=sc.s,sv=sc.v||{x:s,y:s,z:s},dims={w:raw.w*sv.x*12,d:raw.d*sv.z*12,h:raw.h*sv.y*12},sp=m.spec,issues=[],notes=[];
+  return MODELS.filter(R=>!R.piece).map(R=>{const {m,raw,sc,box,lv}=R,s=sc.s,sv=sc.v||{x:s,y:s,z:s},dims={w:raw.w*sv.x*12,d:raw.d*sv.z*12,h:raw.h*sv.y*12},sp=m.spec,issues=[],notes=[];
     const r={id:m.id,name:m.name||m.id,file:m.file,scale:sc.how,ftPerUnit:+s.toPrecision(5),rawUnits:ro(raw),dims_in:ro(dims),issues,notes};
     if(sp){r.spec_in={w:sp.w,d:sp.d,h:sp.h};r.diff_in={};
       for(const k of ['w','d','h']){const d=dims[k]-sp[k];r.diff_in[k]=r2(d);
@@ -130,8 +135,8 @@ function modelReport(){const r2=v=>Math.round(v*100)/100,ro=o=>{const q={};for(c
       const g=d.ax==='x'?{x0:d.oa0,x1:d.oa1,z0:Math.min(f0,f1),z1:Math.max(f0,f1)}:{x0:Math.min(f0,f1),x1:Math.max(f0,f1),z0:d.oa0,z1:d.oa1};
       if(ov(f.x0,f.x1,g.x0,g.x1)>.05&&ov(f.z0,f.z1,g.z0,g.z1)>.05)issues.push(`blocks the swing of a door at ${d.ax==='x'?'x':'z'} ${r2(d.oa0)} to ${r2(d.oa1)}`);}
     // other furniture and models (ignores rugs and anything barely overlapping)
-    const others=[...INSTS.filter(i=>i.group&&!i.hiddenByModel&&!i.isModel).map(i=>({n:(REG.get(i.okey)||{}).label||'furniture',b:new THREE.Box3().setFromObject(i.group)})),
-      ...MODELS.filter(q=>q!==R&&!q.inst.hiddenByChoice&&!(R.m.choice&&q.m.choice===R.m.choice)).map(q=>({n:'model '+q.m.id,b:q.box}))];
+    const others=[...INSTS.filter(i=>i.group&&!i.hiddenByModel&&!i.hiddenByChoice&&!i.isModel&&!(i.model&&R.m.choice&&i.model.m.choice===R.m.choice)).map(i=>({n:(REG.get(i.okey)||{}).label||'furniture',b:new THREE.Box3().setFromObject(i.group)})),
+      ...MODELS.filter(q=>q!==R&&!q.piece&&!q.inst.hiddenByChoice&&!(R.m.choice&&q.m.choice===R.m.choice)).map(q=>({n:'model '+q.m.id,b:q.box}))];
     // (a box overlap is confirmed against the model's own surface, so a piece standing in the notch of an L-shaped sectional is not counted)
     const pts=R.pts||(R.pts=(()=>{const a=[],v=new THREE.Vector3();R.outer.updateMatrixWorld(true);R.outer.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;
       for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);a.push(v.x,v.y,v.z);}});return a;})());
@@ -179,7 +184,10 @@ function modelVariant(inst,name,save){const R=inst.model,V=R.m.variants;if(!V)re
 // kept in localStorage), switched by Arrange mode's Model chips ("choiceLabel"). A hidden one drops its collision and lifts its variant's hides.
 // "hidePieces": T() piece names hidden (with their collisions) while that model is shown (the Jonathan comes with an ottoman, so the coffee
 // table goes).
+// A choice entry with "piece" (a T() piece name) and no file keeps that modelled piece as one of the alternatives (the walnut dining table).
 const CHOICE_KEY='house-model-choices-v1';
+function choicePiece(m){const inst=INSTS.find(i=>i.group&&!i.isModel&&(REG.get(i.okey)||{}).label===m.piece);if(!inst){console.warn('model '+m.id+': no furniture piece named "'+m.piece+'"');return;}
+  const R={m,outer:inst.group,box:new THREE.Box3().setFromObject(inst.group),inst,piece:true};inst.model=R;MODELS.push(R);}
 function modelChoice(group,id,save){const G=MODELS.filter(R=>R.m.choice===group);if(!G.length)return;const pick=G.find(R=>R.m.id===id)||G[0];
   for(const R of G){const on=R===pick,inst=R.inst;R.outer.visible=on;inst.hiddenByChoice=!on;
     for(const k of inst.cols){const i=COLS.indexOf(k.c);if(!on&&i>=0)COLS.splice(i,1);else if(on&&i<0)COLS.push(k.c);}

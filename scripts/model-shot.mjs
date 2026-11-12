@@ -42,7 +42,8 @@ try {
     else if (sel.id) { const e = [...REG.values()].find(e => e.id === sel.id); inst = e && INSTS.find(i => i.okey === e.key); }
     else inst = INSTS.find(i => { const e = REG.get(i.okey); return e && e.label === sel.name; });
     if (!inst || !inst.group) return { error: 'not found', names: INSTS.map(i => i.isModel ? 'model ' + i.model.m.id : (REG.get(i.okey) || {}).label).filter(Boolean) };
-    const g = inst.group, f = (inst.isModel ? inst.rybase : inst.ry0) + inst.ry, cf = Math.cos(f), sf = Math.sin(f), P0 = new THREE.Vector3(inst.pivot0.x + inst.dx, inst.pivot0.y, inst.pivot0.z + inst.dz);
+    if (inst.hiddenByChoice && inst.model && inst.model.m.choice) modelChoice(inst.model.m.choice, inst.model.m.id, false);   // an alternative not picked: show it
+    const g = inst.group, f =(inst.isModel ? inst.rybase : inst.ry0) + inst.ry, cf = Math.cos(f), sf = Math.sin(f), P0 = new THREE.Vector3(inst.pivot0.x + inst.dx, inst.pivot0.y, inst.pivot0.z + inst.dz);
     // local frame: undo the piece's turn about its pivot (x across the width, z front-back, +z its front)
     g.updateMatrixWorld(true);let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], tris = 0;const v = new THREE.Vector3();
     g.traverse(o => { if (!o.isMesh) return; const pa = o.geometry.attributes.position; tris += (o.geometry.index ? o.geometry.index.count : pa.count) / 3;

@@ -6,120 +6,395 @@
       "file": "arhaus-rowland-two.min.glb",
       "scale": "m",
       "place": {
-        "x": 16.9,
-        "z": 6.91,
+        "x": 16.98,
+        "z": 5.74,
         "lv": 3,
         "ry": 90
       },
-      "note": "Replaces the deleted living room sofa and ottoman, against the west wall facing the room. The file is true to scale in metres (74.8\" W x 38.4\" D x 38.7\" H). Add \"spec\" (the product's W/D/H in inches) to check it against the real piece."
+      "note": "Replaces the deleted living room sofa and ottoman, against the west wall facing the room. The file is true to scale in metres (74.8\" W x 38.4\" D x 38.7\" H). Add \"spec\" (the product's W/D/H in inches) to check it against the real piece.",
+      "pillows": [
+        {
+          "mat": "pillowTeal",
+          "w": 17,
+          "h": 17,
+          "t": 6.5,
+          "x": -1.9,
+          "y": 2.06,
+          "z": -0.1,
+          "lean": 14,
+          "turn": 20,
+          "roll": -4
+        },
+        {
+          "mat": "pillowTeal",
+          "w": 17,
+          "h": 17,
+          "t": 6.5,
+          "x": 1.9,
+          "y": 2.06,
+          "z": -0.1,
+          "lean": 14,
+          "turn": -20,
+          "roll": 4
+        }
+      ],
+      "material": "full-grain leather with natural creases, pores and a soft satin sheen"
     },
     {
       "id": "bar-stool-1",
       "name": "Bar stool 1",
-      "file": "bar-stools.min.glb",
+      "file": "bar-stools-leather.min.glb",
       "place": {
         "x": 24.7,
         "z": 11.28,
         "lv": 3,
         "ry": 346
       },
-      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen.",
+      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen. Leather seat to match the living-room sofa: bar-stools-leather.min.glb is bar-stools.min.glb with the fabric areas of its atlas (light, unsaturated pixels) given the Arhaus sofa's leather colour, roughness and normal texture, the stool's own shading kept; wood and metal untouched.",
       "spec": {
         "w": 21.4,
         "d": 19.75,
         "h": 38.5
       },
-      "fit": "axes"
+      "fit": "axes",
+      "material": "leather seat matching the living-room sofa, wood and metal frame"
     },
     {
       "id": "bar-stool-2",
       "name": "Bar stool 2",
-      "file": "bar-stools.min.glb",
+      "file": "bar-stools-leather.min.glb",
       "place": {
         "x": 26.69,
         "z": 11.28,
         "lv": 3,
         "ry": 0
       },
-      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen.",
+      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen. Leather seat to match the living-room sofa: bar-stools-leather.min.glb is bar-stools.min.glb with the fabric areas of its atlas (light, unsaturated pixels) given the Arhaus sofa's leather colour, roughness and normal texture, the stool's own shading kept; wood and metal untouched.",
       "spec": {
         "w": 21.4,
         "d": 19.75,
         "h": 38.5
       },
-      "fit": "axes"
+      "fit": "axes",
+      "material": "leather seat matching the living-room sofa, wood and metal frame"
     },
     {
       "id": "bar-stool-3",
       "name": "Bar stool 3",
-      "file": "bar-stools.min.glb",
+      "file": "bar-stools-leather.min.glb",
       "place": {
         "x": 28.69,
         "z": 11.28,
         "lv": 3,
         "ry": 16
       },
-      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen.",
+      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen. Leather seat to match the living-room sofa: bar-stools-leather.min.glb is bar-stools.min.glb with the fabric areas of its atlas (light, unsaturated pixels) given the Arhaus sofa's leather colour, roughness and normal texture, the stool's own shading kept; wood and metal untouched.",
       "spec": {
         "w": 21.4,
         "d": 19.75,
         "h": 38.5
       },
-      "fit": "axes"
+      "fit": "axes",
+      "material": "leather seat matching the living-room sofa, wood and metal frame"
     },
     {
       "id": "bar-stool-4",
       "name": "Bar stool 4",
-      "file": "bar-stools.min.glb",
+      "file": "bar-stools-leather.min.glb",
       "place": {
         "x": 30.52,
         "z": 11.11,
         "lv": 3,
         "ry": 0
       },
-      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen.",
+      "note": "Fitted to the product size given by the owner (21.4\" W x 19.75\" D x 38.5\" H); at the bar, facing the kitchen. Leather seat to match the living-room sofa: bar-stools-leather.min.glb is bar-stools.min.glb with the fabric areas of its atlas (light, unsaturated pixels) given the Arhaus sofa's leather colour, roughness and normal texture, the stool's own shading kept; wood and metal untouched.",
       "spec": {
         "w": 21.4,
         "d": 19.75,
         "h": 38.5
       },
-      "fit": "axes"
+      "fit": "axes",
+      "material": "leather seat matching the living-room sofa, wood and metal frame"
     },
     {
       "id": "swivel-chair-1",
       "name": "Swivel chair 1",
       "file": "swivel.min.glb",
       "place": {
-        "x": 21.01,
-        "z": 2.18,
+        "x": 28.59,
+        "z": 5.21,
         "lv": 3,
-        "ry": 357
+        "ry": 297
       },
-      "note": "Fitted to the product size given by the owner (38.6\" W x 35.4\" D x 28.7\" H); along wall W46.",
+      "note": "Fitted to the product size given by the owner (38.6\" W x 35.4\" D x 28.7\" H); along wall W46. Recoloured navy velvet (color #33496a over its fabric texture, roughness .9 for a matte velvet), after the owner's photo.",
       "spec": {
         "w": 38.6,
         "d": 35.4,
         "h": 28.7
       },
-      "fit": "axes"
+      "fit": "axes",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "Original",
+      "color": "#33496a",
+      "roughness": 0.9,
+      "pillows": [
+        {
+          "mat": "pillowRust",
+          "w": 13.6,
+          "h": 13.6,
+          "t": 5.5,
+          "x": 0.05,
+          "y": 1.7,
+          "z": -0.42,
+          "lean": 18,
+          "turn": 0,
+          "roll": 8
+        }
+      ],
+      "material": "navy blue cotton velvet with a soft directional pile and sheen, a rust-red woven pillow"
+    },
+    {
+      "id": "swivel-west-small-1",
+      "name": "West Elm swivel chair, small (living room 1)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "West Elm small",
+      "spec": {
+        "w": 29.5,
+        "d": 31,
+        "h": 29.5
+      },
+      "fit": "axes",
+      "place": {
+        "x": 28.68,
+        "z": 8.96,
+        "lv": 3,
+        "ry": 274
+      },
+      "note": "Owner-supplied model (westelm-swivel.glb: 575k triangles, 16.1 MB, gltfpack'd): unpacked to float attributes, its atlas gaps filled and its three textures (colour, roughness, normal) cut from 2048 to 1024 px, then gltfpack -si 0.05 -c -vt 16 (29k triangles, 0.38 MB). Fitted per axis to the owner's small size, 29.5\" x 31\" x 29.5\". The model has the large chair's proportions, so the small one is stretched about 1.35x in height. A choice for swivel chair 1 (Arrange mode's Model chips)."
+    },
+    {
+      "id": "swivel-west-large-1",
+      "name": "West Elm swivel chair, large (living room 1)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "West Elm large",
+      "spec": {
+        "w": 40,
+        "d": 40.75,
+        "h": 27.5
+      },
+      "fit": "axes",
+      "place": {
+        "x": 28.01,
+        "z": 9.83,
+        "lv": 3,
+        "ry": 260
+      },
+      "note": "Owner-supplied model (westelm-swivel.glb: 575k triangles, 16.1 MB, gltfpack'd): unpacked to float attributes, its atlas gaps filled and its three textures (colour, roughness, normal) cut from 2048 to 1024 px, then gltfpack -si 0.05 -c -vt 16 (29k triangles, 0.38 MB). Fitted per axis to the owner's large size, 40\" x 40.75\" x 27.5\" (within 3% of an even scale). Set 0.2 ft further from the window wall than the original chair, as it is 5\" deeper. A choice for swivel chair 1."
+    },
+    {
+      "id": "russell-chair-1",
+      "name": "Russell bent ply chair (living room 1)",
+      "file": "russell-bent-ply-chair.min.glb",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "Russell",
+      "spec": {
+        "w": 32,
+        "d": 32.5,
+        "h": 30
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 28.59,
+        "z": 7.71,
+        "lv": 3,
+        "ry": 262
+      },
+      "note": "Owner-supplied model (russell-bent-ply-chair.glb: 241.5k triangles, 8.3 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.1 -c -vt 16 (24k triangles, 0.58 MB). Fitted per axis to the owner's size, 32\" x 32.5\" x 30\". A choice for living-room chair 1. Left out of the single-file build (publish false): it would push the page over 16 MB."
+    },
+    {
+      "id": "delray-chair-1",
+      "name": "Delray chair (living room 1)",
+      "file": "delray-chair.min.glb",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "Delray",
+      "spec": {
+        "w": 32.25,
+        "d": 33.25,
+        "h": 27.25
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 28.18,
+        "z": 7.88,
+        "lv": 3,
+        "ry": 244
+      },
+      "note": "Owner-supplied model (delray-chair.glb: 406k triangles, 11.8 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.06 -c -vt 16 (24k triangles, 0.34 MB). Fitted per axis to the owner's size, 32.25\" x 33.25\" x 27.25\". A choice for living-room chair 1. Left out of the single-file build (publish false): it would push the page over 16 MB."
+    },
+    {
+      "id": "lottie-chair-1",
+      "name": "Lottie chair (living room 1)",
+      "file": "lottie-chair.min.glb",
+      "choice": "swivel-chair-1",
+      "choiceLabel": "Lottie",
+      "spec": {
+        "w": 31.75,
+        "d": 36.5,
+        "h": 33
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 21.01,
+        "z": 4.38,
+        "lv": 3,
+        "ry": 357
+      },
+      "note": "Owner-supplied model (lottie-chair.glb: 237.9k triangles, 8.8 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.1 -c -vt 16 (24k triangles, 0.69 MB). Fitted per axis to the owner's size, 31.75\" x 36.5\" x 33\". A choice for living-room chair 1. Left out of the single-file build (publish false): it would push the page over 16 MB."
     },
     {
       "id": "swivel-chair-2",
       "name": "Swivel chair 2",
       "file": "swivel.min.glb",
       "place": {
-        "x": 25.68,
-        "z": 2.44,
+        "x": 29.18,
+        "z": 4.89,
         "lv": 3,
-        "ry": 355
+        "ry": 250
       },
-      "note": "Fitted to the product size given by the owner (38.6\" W x 35.4\" D x 28.7\" H); along wall W46.",
+      "note": "Fitted to the product size given by the owner (38.6\" W x 35.4\" D x 28.7\" H); along wall W46. Recoloured navy velvet (color #33496a over its fabric texture, roughness .9 for a matte velvet), after the owner's photo.",
       "spec": {
         "w": 38.6,
         "d": 35.4,
         "h": 28.7
       },
-      "fit": "axes"
+      "fit": "axes",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "Original",
+      "color": "#33496a",
+      "roughness": 0.9,
+      "pillows": [
+        {
+          "mat": "pillowRust",
+          "w": 13.6,
+          "h": 13.6,
+          "t": 5.5,
+          "x": 0.05,
+          "y": 1.7,
+          "z": -0.42,
+          "lean": 18,
+          "turn": 0,
+          "roll": 8
+        }
+      ],
+      "material": "navy blue cotton velvet with a soft directional pile and sheen, a rust-red woven pillow"
+    },
+    {
+      "id": "swivel-west-small-2",
+      "name": "West Elm swivel chair, small (living room 2)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "West Elm small",
+      "spec": {
+        "w": 29.5,
+        "d": 31,
+        "h": 29.5
+      },
+      "fit": "axes",
+      "place": {
+        "x": 25.68,
+        "z": 4.64,
+        "lv": 3,
+        "ry": 355
+      },
+      "note": "Owner-supplied model (westelm-swivel.glb: 575k triangles, 16.1 MB, gltfpack'd): unpacked to float attributes, its atlas gaps filled and its three textures (colour, roughness, normal) cut from 2048 to 1024 px, then gltfpack -si 0.05 -c -vt 16 (29k triangles, 0.38 MB). Fitted per axis to the owner's small size, 29.5\" x 31\" x 29.5\". The model has the large chair's proportions, so the small one is stretched about 1.35x in height. A choice for swivel chair 2 (Arrange mode's Model chips)."
+    },
+    {
+      "id": "swivel-west-large-2",
+      "name": "West Elm swivel chair, large (living room 2)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "West Elm large",
+      "spec": {
+        "w": 40,
+        "d": 40.75,
+        "h": 27.5
+      },
+      "fit": "axes",
+      "place": {
+        "x": 26.76,
+        "z": 10.26,
+        "lv": 3,
+        "ry": 258
+      },
+      "note": "Owner-supplied model (westelm-swivel.glb: 575k triangles, 16.1 MB, gltfpack'd): unpacked to float attributes, its atlas gaps filled and its three textures (colour, roughness, normal) cut from 2048 to 1024 px, then gltfpack -si 0.05 -c -vt 16 (29k triangles, 0.38 MB). Fitted per axis to the owner's large size, 40\" x 40.75\" x 27.5\" (within 3% of an even scale). Set 0.2 ft further from the window wall than the original chair, as it is 5\" deeper. A choice for swivel chair 2."
+    },
+    {
+      "id": "russell-chair-2",
+      "name": "Russell bent ply chair (living room 2)",
+      "file": "russell-bent-ply-chair.min.glb",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "Russell",
+      "spec": {
+        "w": 32,
+        "d": 32.5,
+        "h": 30
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 28.51,
+        "z": 3.39,
+        "lv": 3,
+        "ry": 290
+      },
+      "note": "Owner-supplied model (russell-bent-ply-chair.glb: 241.5k triangles, 8.3 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.1 -c -vt 16 (24k triangles, 0.58 MB). Fitted per axis to the owner's size, 32\" x 32.5\" x 30\". A choice for living-room chair 2. Left out of the single-file build (publish false): it would push the page over 16 MB."
+    },
+    {
+      "id": "delray-chair-2",
+      "name": "Delray chair (living room 2)",
+      "file": "delray-chair.min.glb",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "Delray",
+      "spec": {
+        "w": 32.25,
+        "d": 33.25,
+        "h": 27.25
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 28.43,
+        "z": 3.47,
+        "lv": 3,
+        "ry": 298
+      },
+      "note": "Owner-supplied model (delray-chair.glb: 406k triangles, 11.8 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.06 -c -vt 16 (24k triangles, 0.34 MB). Fitted per axis to the owner's size, 32.25\" x 33.25\" x 27.25\". A choice for living-room chair 2. Left out of the single-file build (publish false): it would push the page over 16 MB."
+    },
+    {
+      "id": "lottie-chair-2",
+      "name": "Lottie chair (living room 2)",
+      "file": "lottie-chair.min.glb",
+      "choice": "swivel-chair-2",
+      "choiceLabel": "Lottie",
+      "spec": {
+        "w": 31.75,
+        "d": 36.5,
+        "h": 33
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 28.85,
+        "z": 3.31,
+        "lv": 3,
+        "ry": 270
+      },
+      "note": "Owner-supplied model (lottie-chair.glb: 237.9k triangles, 8.8 MB, gltfpack'd): unpacked to float attributes, atlas gaps filled, textures cut from 2048 to 1024 px, then gltfpack -si 0.1 -c -vt 16 (24k triangles, 0.69 MB). Fitted per axis to the owner's size, 31.75\" x 36.5\" x 33\". A choice for living-room chair 2. Left out of the single-file build (publish false): it would push the page over 16 MB."
     },
     {
       "id": "nursery-recliner",
@@ -135,7 +410,8 @@
       "note": "Owner-supplied model, slimmed from recliner-lazboy.glb (746k to 80k triangles, normals recomputed on load). No product size was given: scaled to a typical recliner, about 41\" tall (37\" W x 41\" D). Against the west wall facing into the room, per the owner's layout. Upholstered in cream corduroy (wide wale, about 3 per inch), drawn procedurally in 13-models.js.",
       "color": "#e8dcc4",
       "fabric": "corduroy",
-      "walePitchIn": 0.32
+      "walePitchIn": 0.32,
+      "material": "cream cotton corduroy with visible wide wales"
     },
     {
       "id": "nursery-crib",
@@ -148,7 +424,8 @@
         "lv": 4,
         "ry": 90
       },
-      "note": "Owner-supplied model. No product size was given: scaled to a standard full-size crib, 53.5\" long (about 28\" W x 33\" H). Long side against the west wall, per the owner's layout."
+      "note": "Owner-supplied model. No product size was given: scaled to a standard full-size crib, 53.5\" long (about 28\" W x 33\" H). Long side against the west wall, per the owner's layout.",
+      "material": "honey-toned solid wood, clear satin finish"
     },
     {
       "id": "bedroom2-crib",
@@ -161,7 +438,8 @@
         "lv": 4,
         "ry": 180
       },
-      "note": "A copy of the nursery crib for the second bedroom, the same model and size. Long side against the north wall, west of the door."
+      "note": "A copy of the nursery crib for the second bedroom, the same model and size. Long side against the north wall, west of the door.",
+      "material": "honey-toned solid wood, clear satin finish"
     },
     {
       "id": "bedroom2-recliner",
@@ -187,7 +465,8 @@
         "lv": 4,
         "ry": 92
       },
-      "note": "Owner-supplied model, slimmed from daybed.glb (1.1M to 150k triangles, texture seams locked so the bedding texture stays clean, full 2048 texture kept); true to scale in metres (75\" L x 38\" D x 35\" H). Back against the east wall, per the owner's layout."
+      "note": "Owner-supplied model, slimmed from daybed.glb (1.1M to 150k triangles, texture seams locked so the bedding texture stays clean, full 2048 texture kept); true to scale in metres (75\" L x 38\" D x 35\" H). Back against the east wall, per the owner's layout.",
+      "material": "natural woven rattan frame, cotton bedding"
     },
     {
       "id": "theater-sofa",
@@ -195,7 +474,7 @@
       "file": "couch-compton.min.glb",
       "scale": 10.132,
       "place": {
-        "x": 30.34,
+        "x": 29.59,
         "z": 5.2,
         "lv": 1,
         "ry": 270
@@ -276,7 +555,8 @@
           ]
         }
       ],
-      "variantNote": "Seams measured from the mesh (model frame, ft): wedge|middle at x -1.00 and middle|end at x 1.71 on the long leg (z -3.85..-0.31), wedge|end at z 0.30 on the short leg (x -5.22..-1.66). The 5-piece copies the long leg middle (2.71 ft) into the short leg and slides its end out; it would swallow the plant at the window end (plant-family-sectional, as the owner arranged it), so it hides it."
+      "variantNote": "Seams measured from the mesh (model frame, ft): wedge|middle at x -1.00 and middle|end at x 1.71 on the long leg (z -3.85..-0.31), wedge|end at z 0.30 on the short leg (x -5.22..-1.66). The 5-piece copies the long leg middle (2.71 ft) into the short leg and slides its end out; it would swallow the plant at the window end (plant-family-sectional, as the owner arranged it), so it hides it.",
+      "material": "Crate & Barrel Drift performance fabric in moss, soft woven texture, plump cushions"
     },
     {
       "id": "plant-living-sofa",
@@ -284,10 +564,10 @@
       "file": "plant2.min.glb",
       "scale": 3.148,
       "place": {
-        "x": 15.95,
-        "z": 10.93,
+        "x": 15.37,
+        "z": 9.6,
         "lv": 3,
-        "ry": 139
+        "ry": 149
       },
       "note": "Living room, at the south end of the sofa (the satellite lamp is at the north end). Owner-supplied model (plant2.glb), not to scale: the size is an estimate (36\" tall)."
     },
@@ -297,8 +577,8 @@
       "file": "plant1.min.glb",
       "scale": 4.197,
       "place": {
-        "x": 5.02,
-        "z": 1.2,
+        "x": 1.44,
+        "z": 2.37,
         "lv": 2,
         "ry": 0
       },
@@ -310,8 +590,8 @@
       "file": "plant3.min.glb",
       "scale": 3.323,
       "place": {
-        "x": 13.41,
-        "z": 11.67,
+        "x": 13.08,
+        "z": 12,
         "lv": 2,
         "ry": 198
       },
@@ -323,10 +603,10 @@
       "file": "plant1.min.glb",
       "scale": 4.197,
       "place": {
-        "x": 30.46,
-        "z": 1.35,
+        "x": 15.88,
+        "z": 1.52,
         "lv": 3,
-        "ry": 316
+        "ry": 287
       },
       "note": "Dining area, north-east corner, clear of the new sliding door (z 2.3-8.3). Owner-supplied model (plant1.glb), not to scale: the size is an estimate (48\" tall)."
     },
@@ -419,8 +699,8 @@
       "file": "dining-chair.min.glb",
       "scale": 2.711,
       "place": {
-        "x": 37.07,
-        "z": 3.29,
+        "x": 36.65,
+        "z": 3.12,
         "lv": 3,
         "ry": 0
       },
@@ -445,8 +725,8 @@
       "file": "dining-chair.min.glb",
       "scale": 2.711,
       "place": {
-        "x": 36.98,
-        "z": 6.6,
+        "x": 36.73,
+        "z": 7.37,
         "lv": 3,
         "ry": 180
       },
@@ -458,8 +738,8 @@
       "file": "dining-chair.min.glb",
       "scale": 2.711,
       "place": {
-        "x": 39.13,
-        "z": 6.43,
+        "x": 38.88,
+        "z": 7.23,
         "lv": 3,
         "ry": 180
       },
@@ -471,10 +751,10 @@
       "file": "dining-chair.min.glb",
       "scale": 2.711,
       "place": {
-        "x": 34.9,
-        "z": 4.73,
+        "x": 34.23,
+        "z": 5.31,
         "lv": 3,
-        "ry": 67
+        "ry": 84
       },
       "note": "Owner-supplied model (dining chairs.glb), not to scale: the size is an estimate (31\" tall, about 21.7\" W x 20.7\" D). Six round the walnut table: two on each long side, one at each end, seats tucked under the top."
     },
@@ -484,10 +764,10 @@
       "file": "dining-chair.min.glb",
       "scale": 2.711,
       "place": {
-        "x": 41.38,
-        "z": 4.82,
+        "x": 40.88,
+        "z": 5.24,
         "lv": 3,
-        "ry": 268
+        "ry": 266
       },
       "note": "Owner-supplied model (dining chairs.glb), not to scale: the size is an estimate (31\" tall, about 21.7\" W x 20.7\" D). Six round the walnut table: two on each long side, one at each end, seats tucked under the top."
     },
@@ -516,13 +796,14 @@
         "lounge ottoman"
       ],
       "place": {
-        "x": -18.7,
-        "z": 8.35,
+        "x": -18.28,
+        "z": 7.85,
         "lv": 2,
         "ry": 160
       },
       "tag": "2+",
-      "note": "Owner-supplied model (westelm-recliner.glb: 15k triangles, textures cut from 2048 to 1024 px and meshopt-compressed, 1.1 MB to 0.31 MB). Chair and ottoman are one mesh. No product size was given: scaled to a typical leather recliner with its ottoman, 36\" wide and 36.4\" tall (67\" front to back with the ottoman). In front of the bookcase, angled toward the room, in both addition plans."
+      "note": "Owner-supplied model (westelm-recliner.glb: 15k triangles, textures cut from 2048 to 1024 px and meshopt-compressed, 1.1 MB to 0.31 MB). Chair and ottoman are one mesh. No product size was given: scaled to a typical leather recliner with its ottoman, 36\" wide and 36.4\" tall (67\" front to back with the ottoman). In front of the bookcase, angled toward the room, in both addition plans.",
+      "material": "full-grain leather with natural creases and a soft sheen"
     },
     {
       "id": "four-seasons-sofa",
@@ -536,10 +817,10 @@
       "fit": "axes",
       "replaces": "four-seasons sofa",
       "place": {
-        "x": -11.4,
-        "z": 7.5,
+        "x": -13.07,
+        "z": 4.75,
         "lv": 2,
-        "ry": 180
+        "ry": 90
       },
       "tag": "2+",
       "note": "Owner-supplied model (tufted-couch.glb: 189k triangles, simplified to 57k and meshopt-compressed with textures at 1024 px, 5.7 MB to 0.47 MB). Fitted to the product size given by the owner (82\" W x 32\" D x 30\" H); the model's own proportions are a little shallower (it is stretched about 12% front to back). Facing the north windows, in both addition plans."
@@ -564,7 +845,7 @@
         "sectional, wall side"
       ],
       "place": {
-        "x": 9.97,
+        "x": 9.72,
         "z": 5.66,
         "lv": 2,
         "ry": 270
@@ -596,8 +877,8 @@
         "sectional, wall side"
       ],
       "place": {
-        "x": 10.95,
-        "z": 5.75,
+        "x": 11.12,
+        "z": 6.25,
         "lv": 2,
         "ry": 270
       },
@@ -628,12 +909,13 @@
         "sectional, wall side"
       ],
       "place": {
-        "x": 8.84,
-        "z": 5.75,
+        "x": 8.76,
+        "z": 6.17,
         "lv": 2,
         "ry": 270
       },
-      "note": "Owner-supplied model (carolhouse.glb: 437k triangles, 12.8 MB), simplified with gltfpack -si 0.5 -c -vt 16 to 218k triangles, textures kept at 2048 px (2.0 MB). The source was already gltfpack'd (quantized UVs with a texture transform), so it was first unpacked to float attributes with the transform baked in; and its atlas of tiny charts needs 16-bit UVs: gltfpack's default 12 bits scrambled the texture and normal map after simplifying. The suede was recoloured from brown to olive in the texture (dark brown pixels only, hue +13 deg, saturation x0.72, value x1.2; the pillows, legs and console are untouched) to match the owner's showroom photo. Fitted per axis to the owner's size, 130\" x 122\" x 28\" (the model is about 7% shallower than 122\", so it is stretched front to back; its raised headrests would stand about 33.7\" at an even scale, flattened to 28\" at the owner's request). A fourth family-sectional choice: long leg along the east wall, short leg under the rear windows. At 122\" the short leg reaches x 3.8 and covers the plant at the window end, so that plant is hidden while it is shown (hideModels)."
+      "note": "Owner-supplied model (carolhouse.glb: 437k triangles, 12.8 MB), simplified with gltfpack -si 0.5 -c -vt 16 to 218k triangles, textures kept at 2048 px (2.0 MB). The source was already gltfpack'd (quantized UVs with a texture transform), so it was first unpacked to float attributes with the transform baked in; and its atlas of tiny charts needs 16-bit UVs: gltfpack's default 12 bits scrambled the texture and normal map after simplifying. The suede was recoloured from brown to olive in the texture (dark brown pixels only, hue +13 deg, saturation x0.72, value x1.2; the pillows, legs and console are untouched) to match the owner's showroom photo. Fitted per axis to the owner's size, 130\" x 122\" x 28\" (the model is about 7% shallower than 122\", so it is stretched front to back; its raised headrests would stand about 33.7\" at an even scale, flattened to 28\" at the owner's request). A fourth family-sectional choice: long leg along the east wall, short leg under the rear windows. At 122\" the short leg reaches x 3.8 and covers the plant at the window end, so that plant is hidden while it is shown (hideModels).",
+      "material": "olive suede-like microfibre with soft nap"
     },
     {
       "id": "family-ottoman-jonathan",
@@ -647,10 +929,10 @@
       },
       "fit": "axes",
       "place": {
-        "x": 8.62,
-        "z": 6.27,
+        "x": 4.54,
+        "z": 2.35,
         "lv": 2,
-        "ry": 270
+        "ry": 271
       },
       "note": "Split out of the owner's jonathan couch.glb (it was one mesh; the ottoman is its own connected part, 3.1k triangles), so it moves on its own in Arrange mode; shown only while the Jonathan sectional is (\"with\"). Placed where it sat in the original model, in the notch of the L. Fitted per axis to 36.6\" x 30.7\" x 15\"."
     },
@@ -666,10 +948,10 @@
       },
       "fit": "axes",
       "place": {
-        "x": 8.62,
-        "z": 9.37,
+        "x": 9.04,
+        "z": 5.54,
         "lv": 2,
-        "ry": 270
+        "ry": 90
       },
       "note": "A second Jonathan ottoman (owner request), the same model as family-ottoman-jonathan, beside it along the sofa's long seat (toward the plant), about 1/2\" apart. Shown only with the Jonathan (\"with\"); movable in Arrange."
     },
@@ -687,8 +969,8 @@
         "oval coffee table"
       ],
       "place": {
-        "x": 8.1,
-        "z": 7.7,
+        "x": 7.77,
+        "z": 7.95,
         "lv": 2,
         "ry": 90
       },
@@ -705,8 +987,8 @@
       },
       "fit": "axes",
       "place": {
-        "x": 8.1,
-        "z": 6.788,
+        "x": 7.77,
+        "z": 6.46,
         "lv": 2,
         "ry": 90
       },
@@ -723,12 +1005,477 @@
       },
       "fit": "axes",
       "place": {
-        "x": 8.1,
-        "z": 8.613,
+        "x": 7.77,
+        "z": 9.61,
         "lv": 2,
         "ry": 270
       },
       "note": "The same ottoman model turned 180 degrees, pushed in under the table's south half."
+    },
+    {
+      "id": "dining-table-transformer",
+      "name": "Transformer extendable oak dining table, 65\" with one leaf in (modelled, dining room)",
+      "piece": "transformer dining table",
+      "choice": "dining-table",
+      "choiceLabel": "Transformer 65\"",
+      "note": "The modelled oak transformer table (transformerTable(p,20) in 07-furniture.js), its 20\" leaf in: 65\" x 45\" x 30\". The default dining-table choice: no file."
+    },
+    {
+      "id": "dining-table-transformer-round",
+      "name": "Transformer oak dining table, 45\" round with the leaf out (modelled, dining room)",
+      "piece": "transformer round table",
+      "choice": "dining-table",
+      "choiceLabel": "Transformer round",
+      "note": "The same table with its leaf out (transformerTable(p,0)): 45\" x 45\" x 30\", the two fluted drums side by side. No file."
+    },
+    {
+      "id": "dining-table-walnut",
+      "name": "Walnut extendable dining table, 60\" (modelled, dining room)",
+      "piece": "walnut dining table",
+      "choice": "dining-table",
+      "choiceLabel": "Walnut",
+      "note": "The modelled walnut table (walnutTable() in 07-furniture.js) as the first dining-table choice: no file; Arrange mode's Model chips switch it with the MCM Denmark table."
+    },
+    {
+      "id": "dining-table-mcm-denmark",
+      "name": "House of Denmark MCM dining table, 62\" (dining room)",
+      "file": "mcm-denmark.min.glb",
+      "choice": "dining-table",
+      "choiceLabel": "MCM Denmark",
+      "spec": {
+        "w": 62,
+        "d": 36,
+        "h": 28
+      },
+      "fit": "axes",
+      "roughness": 0.3,
+      "place": {
+        "x": 37.68,
+        "z": 5.15,
+        "lv": 3,
+        "ry": 0
+      },
+      "note": "Owner-supplied model (MCM-denmark.glb: 31.5k triangles, already gltfpack'd, 1.26 MB; texture cut from 2048 to 1024 px, geometry meshopt-compressed with 16-bit UVs, 0.42 MB). Fitted per axis to the owner's size, 62\" x 36\" x 28\", long side along x where the walnut table stands. The file has no roughness (it would render matte), so roughness 0.3 gives the lacquered wood its sheen. A second dining-table choice (choice \"dining-table\").",
+      "material": "lacquered wood with figured grain and a satin sheen"
+    },
+    {
+      "id": "living-rug-abstract",
+      "name": "Living room rug: Abstract",
+      "piece": "living room rug",
+      "choice": "living-rug",
+      "choiceLabel": "Abstract",
+      "note": "The abstract rug (9'6\" x 13'6\"), the first living-room rug choice. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-lumi",
+      "name": "Living room rug: Lumi grid",
+      "piece": "living rug, Lumi grid",
+      "choice": "living-rug",
+      "choiceLabel": "Lumi grid",
+      "note": "Ruggable Lumi Grid, 8' x 10'. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-deco",
+      "name": "Living room rug: Deco border",
+      "piece": "living rug, Deco border",
+      "choice": "living-rug",
+      "choiceLabel": "Deco border",
+      "note": "West Elm Pierce & Ward Deco Border, 9' x 12'. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-flow",
+      "name": "Living room rug: Flowing lines",
+      "piece": "living rug, Flowing lines",
+      "choice": "living-rug",
+      "choiceLabel": "Flowing lines",
+      "note": "West Elm Flowing Lines carved wool, 9' x 12'. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-leni",
+      "name": "Living room rug: Leni",
+      "piece": "living rug, Leni stripe",
+      "choice": "living-rug",
+      "choiceLabel": "Leni",
+      "note": "West Elm Leni washable, about 8' x 13' (from the photo's proportions). A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-kilim",
+      "name": "Living room rug: Kilim triangles",
+      "piece": "living rug, Kilim triangles",
+      "choice": "living-rug",
+      "choiceLabel": "Kilim",
+      "note": "Flat-weave kilim of rust, taupe and sky-blue triangles, about 8' x 10' (from the photo's proportions). A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-check",
+      "name": "Living room rug: Rust check",
+      "piece": "living rug, Rust check",
+      "choice": "living-rug",
+      "choiceLabel": "Rust check",
+      "note": "Flat-weave rust check, about 8' x 10' (from the photo's proportions). A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-green",
+      "name": "Living room rug: Green blocks",
+      "piece": "living rug, Green blocks",
+      "choice": "living-rug",
+      "choiceLabel": "Green blocks",
+      "note": "Hand-knotted overlapping blocks of sage, moss and olive green, 9' x 12' (the owner's size), laid 12' along x like the Deco border. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-brick",
+      "name": "Living room rug: Brick carve",
+      "piece": "living rug, Brick carve",
+      "choice": "living-rug",
+      "choiceLabel": "Brick carve",
+      "note": "Rust high pile carved in a brick-bond pattern, 9' x 12' (the owner's size); the photo's own relief as its normal map. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-scallop",
+      "name": "Living room rug: Scallop jute",
+      "piece": "living rug, Scallop jute",
+      "choice": "living-rug",
+      "choiceLabel": "Scallop jute",
+      "note": "Braided olive jute with a scalloped edge (scallopRugGeo: 15 along the 12' sides, 12 along the 9'), 9' x 12'. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-dash",
+      "name": "Living room rug: Dash stripe",
+      "piece": "living rug, Dash stripe",
+      "choice": "living-rug",
+      "choiceLabel": "Dash stripe",
+      "note": "Sand pile with carved dashes between thin stripes, 9' x 12'; the photo's own relief as its normal map. A modelled piece (07-furniture.js) with a photo texture; Arrange mode's Model chips switch the rugs."
+    },
+    {
+      "id": "living-rug-gold",
+      "name": "Living room rug: Gold line",
+      "piece": "living rug, Gold line",
+      "choice": "living-rug",
+      "choiceLabel": "Gold line",
+      "note": "Terracotta flatweave with fine gold lines across the centre and dotted mauve blocks at the ends, 9' x 12'; texture redrawn on a canvas after the owner's photo (rug_gold_line.jpg)."
+    },
+    {
+      "id": "living-rug-cell",
+      "name": "Living room rug: Cell lines",
+      "piece": "living rug, Cell lines",
+      "choice": "living-rug",
+      "choiceLabel": "Cell lines",
+      "note": "Ivory pile with carved rust lines in tall organic cells, 9' x 12'; the photo's own relief as its normal map."
+    },
+    {
+      "id": "living-rug-arc",
+      "name": "Living room rug: Arc moon",
+      "piece": "living rug, Arc moon",
+      "choice": "living-rug",
+      "choiceLabel": "Arc moon",
+      "note": "Ivory with nested navy arcs, a navy half-moon and two rust and ochre dots, 9' x 12'; texture from the owner's photo."
+    },
+    {
+      "id": "window-bench-strap",
+      "name": "Window bench: strapped teak (modelled)",
+      "piece": "window bench",
+      "choice": "window-bench",
+      "choiceLabel": "Strapped",
+      "note": "The strapped bench (strapBench() in 07-furniture.js, 70\" x 25.7\" x 18.5\"), the first window-bench choice."
+    },
+    {
+      "id": "window-bench-boucle",
+      "name": "Window bench: bouclé on brass (modelled)",
+      "piece": "window bench, boucle",
+      "choice": "window-bench",
+      "choiceLabel": "Bouclé",
+      "note": "Bouclé bench with a bolster on brushed brass legs (boucleBench(), 55.1\" x 21.3\" x 22.4\"), after the owner's photo."
+    },
+    {
+      "id": "window-bench-slab",
+      "name": "Window bench: linen on walnut slabs (modelled)",
+      "piece": "window bench, linen slab",
+      "choice": "window-bench",
+      "choiceLabel": "Linen slab",
+      "note": "Oat linen bench on two walnut slab legs (slabBench(), 55.5\" x 18.1\" x 16.7\"), after the owner's photo."
+    },
+    {
+      "id": "window-bench-bolster",
+      "name": "Window bench: olive leather bolsters (modelled)",
+      "piece": "window bench, bolster",
+      "choice": "window-bench",
+      "choiceLabel": "Bolster",
+      "note": "Twelve olive leather bolsters on a walnut tray with flared legs (bolsterBench(), 60.5\" x 19.5\" x 18.5\"), after the owner's photo."
+    },
+    {
+      "id": "window-bench-model",
+      "name": "Window bench: owner model (bench.glb)",
+      "file": "bench.min.glb",
+      "choice": "window-bench",
+      "choiceLabel": "Bench model",
+      "spec": {
+        "w": 55.12,
+        "d": 18.11,
+        "h": 21.06
+      },
+      "fit": "axes",
+      "publish": false,
+      "place": {
+        "x": 22.05,
+        "z": 1.2545833333333332,
+        "lv": 3,
+        "ry": 0
+      },
+      "note": "Owner-supplied model (bench.glb: 754k triangles, 24 MB): textures cut from 2048 to 1024 px, then gltfpack -si 0.06 -c (70k triangles, 1.25 MB: UV seams stop it going lower, and -sa scrambled the texture). Fitted per axis to 55.12\" x 18.11\" x 21.06\". Left out of the single-file build (publish false)."
+    },
+    {
+      "id": "fs-bookcase-walnut",
+      "name": "Four-seasons walnut bookcase (modelled)",
+      "piece": "four-seasons bookcase",
+      "choice": "fs-bookcase",
+      "choiceLabel": "Walnut bookcase",
+      "hidePieces": [
+        "four-seasons wet bar, birch"
+      ],
+      "note": "The floor-to-ceiling walnut bookcase (bookWall() in 07-furniture.js), the first choice along the suite wall."
+    },
+    {
+      "id": "fs-bookcase-open",
+      "name": "Four-seasons open shelving (modelled)",
+      "piece": "four-seasons open shelving",
+      "choice": "fs-bookcase",
+      "choiceLabel": "Open shelving",
+      "hidePieces": [
+        "four-seasons wet bar"
+      ],
+      "note": "Birch plywood shelves on steel standards over two low open cabinets (openShelves() in 07-furniture.js), after the owner's photo; same spot as the bookcase."
+    },
+    {
+      "id": "fs-chair-original-1",
+      "name": "Four-seasons armchair 1 (modelled)",
+      "piece": "four-seasons armchair 1",
+      "choice": "fs-chair-1",
+      "choiceLabel": "Original",
+      "note": "The modelled lounge chair (07-furniture.js), the first choice for this four-seasons room chair; the living room chair models are the others."
+    },
+    {
+      "id": "fs-west-small-fs1",
+      "name": "West Elm swivel chair, small (four-seasons room 1)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "fs-chair-1",
+      "choiceLabel": "West Elm small",
+      "spec": {
+        "w": 29.5,
+        "d": 31,
+        "h": 29.5
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "place": {
+        "x": -14.3,
+        "z": 0.4,
+        "lv": 2,
+        "ry": 14.3
+      },
+      "note": "The living room chair model (swivel-west-small-1), here as a choice for four-seasons room chair 1 (addition only, tag 2+). Same file, size and fit as there."
+    },
+    {
+      "id": "fs-west-large-fs1",
+      "name": "West Elm swivel chair, large (four-seasons room 1)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "fs-chair-1",
+      "choiceLabel": "West Elm large",
+      "spec": {
+        "w": 40,
+        "d": 40.75,
+        "h": 27.5
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "place": {
+        "x": -14.3,
+        "z": 0.8,
+        "lv": 2,
+        "ry": 14.3
+      },
+      "note": "The living room chair model (swivel-west-large-1), here as a choice for four-seasons room chair 1 (addition only, tag 2+). Same file, size and fit as there. Set 0.4 ft further from the wall behind than the modelled chair, as it is deeper."
+    },
+    {
+      "id": "russell-chair-fs1",
+      "name": "Russell bent ply chair (four-seasons room 1)",
+      "file": "russell-bent-ply-chair.min.glb",
+      "choice": "fs-chair-1",
+      "choiceLabel": "Russell",
+      "spec": {
+        "w": 32,
+        "d": 32.5,
+        "h": 30
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -14.3,
+        "z": 0.4,
+        "lv": 2,
+        "ry": 14.3
+      },
+      "note": "The living room chair model (russell-chair-1), here as a choice for four-seasons room chair 1 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy."
+    },
+    {
+      "id": "delray-chair-fs1",
+      "name": "Delray chair (four-seasons room 1)",
+      "file": "delray-chair.min.glb",
+      "choice": "fs-chair-1",
+      "choiceLabel": "Delray",
+      "spec": {
+        "w": 32.25,
+        "d": 33.25,
+        "h": 27.25
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -6.05,
+        "z": 7.65,
+        "lv": 2,
+        "ry": 260
+      },
+      "note": "The living room chair model (delray-chair-1), here as a choice for four-seasons room chair 1 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy."
+    },
+    {
+      "id": "lottie-chair-fs1",
+      "name": "Lottie chair (four-seasons room 1)",
+      "file": "lottie-chair.min.glb",
+      "choice": "fs-chair-1",
+      "choiceLabel": "Lottie",
+      "spec": {
+        "w": 31.75,
+        "d": 36.5,
+        "h": 33
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -6.88,
+        "z": 6.72,
+        "lv": 2,
+        "ry": 260
+      },
+      "note": "The living room chair model (lottie-chair-1), here as a choice for four-seasons room chair 1 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy. Set 0.15 ft further from the wall behind, as it is deeper."
+    },
+    {
+      "id": "fs-chair-original-2",
+      "name": "Four-seasons armchair 2 (modelled)",
+      "piece": "four-seasons armchair 2",
+      "choice": "fs-chair-2",
+      "choiceLabel": "Original",
+      "note": "The modelled lounge chair (07-furniture.js), the first choice for this four-seasons room chair; the living room chair models are the others."
+    },
+    {
+      "id": "fs-west-small-fs2",
+      "name": "West Elm swivel chair, small (four-seasons room 2)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "fs-chair-2",
+      "choiceLabel": "West Elm small",
+      "spec": {
+        "w": 29.5,
+        "d": 31,
+        "h": 29.5
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "place": {
+        "x": -8.5,
+        "z": 0.4,
+        "lv": 2,
+        "ry": 345.7
+      },
+      "note": "The living room chair model (swivel-west-small-1), here as a choice for four-seasons room chair 2 (addition only, tag 2+). Same file, size and fit as there."
+    },
+    {
+      "id": "fs-west-large-fs2",
+      "name": "West Elm swivel chair, large (four-seasons room 2)",
+      "file": "westelm-swivel.min.glb",
+      "choice": "fs-chair-2",
+      "choiceLabel": "West Elm large",
+      "spec": {
+        "w": 40,
+        "d": 40.75,
+        "h": 27.5
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "place": {
+        "x": -8.5,
+        "z": 0.8,
+        "lv": 2,
+        "ry": 345.7
+      },
+      "note": "The living room chair model (swivel-west-large-1), here as a choice for four-seasons room chair 2 (addition only, tag 2+). Same file, size and fit as there. Set 0.4 ft further from the wall behind than the modelled chair, as it is deeper."
+    },
+    {
+      "id": "russell-chair-fs2",
+      "name": "Russell bent ply chair (four-seasons room 2)",
+      "file": "russell-bent-ply-chair.min.glb",
+      "choice": "fs-chair-2",
+      "choiceLabel": "Russell",
+      "spec": {
+        "w": 32,
+        "d": 32.5,
+        "h": 30
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -8.5,
+        "z": 0.4,
+        "lv": 2,
+        "ry": 345.7
+      },
+      "note": "The living room chair model (russell-chair-1), here as a choice for four-seasons room chair 2 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy."
+    },
+    {
+      "id": "delray-chair-fs2",
+      "name": "Delray chair (four-seasons room 2)",
+      "file": "delray-chair.min.glb",
+      "choice": "fs-chair-2",
+      "choiceLabel": "Delray",
+      "spec": {
+        "w": 32.25,
+        "d": 33.25,
+        "h": 27.25
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -6.17,
+        "z": 2.15,
+        "lv": 2,
+        "ry": 294
+      },
+      "note": "The living room chair model (delray-chair-1), here as a choice for four-seasons room chair 2 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy."
+    },
+    {
+      "id": "lottie-chair-fs2",
+      "name": "Lottie chair (four-seasons room 2)",
+      "file": "lottie-chair.min.glb",
+      "choice": "fs-chair-2",
+      "choiceLabel": "Lottie",
+      "spec": {
+        "w": 31.75,
+        "d": 36.5,
+        "h": 33
+      },
+      "fit": "axes",
+      "tag": "2+",
+      "publish": false,
+      "place": {
+        "x": -8.5,
+        "z": 0.55,
+        "lv": 2,
+        "ry": 345.7
+      },
+      "note": "The living room chair model (lottie-chair-1), here as a choice for four-seasons room chair 2 (addition only, tag 2+). Same file, size and fit as there; left out of the single-file build like the living-room copy. Set 0.15 ft further from the wall behind, as it is deeper."
     }
   ]
 }

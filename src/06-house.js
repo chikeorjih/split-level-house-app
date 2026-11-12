@@ -5,7 +5,7 @@
 const ROOF={PR:1/3,RID:19.7,RY:12.63};
 function roofA(z){return ROOF.RY-(z-ROOF.RID)*ROOF.PR;}
 function roofB(z){return 8.4+(z+0.8)*(ROOF.RY-8.4)/(ROOF.RID+0.8);}
-function addRoofY(z){return 3.9+(z+1.65)*(0.7/34.15);}
+function addRoofY(z){return 4.65+(z+1.65)*(0.7/34.15);}   // (raised 9" from 3.9 at the owner's request: as high as it goes and still clears the bedroom level's west dormer, whose base is at 5.55, by about 4")
 function hipRoof(tag,mat,x0,x1,z0,z1,y0,rise,th,fl){th=th||.35;const wx=x1-x0,wz=z1-z0,yr=y0+rise;
   if(wx>=wz){const h=wz/2,a0=x0+h,a1=x1-h,zc=(z0+z1)/2;
     quadSlab(tag,mat,[[x0,y0,z1],[x1,y0,z1],[a1,yr,zc],[a0,yr,zc]],th,fl);quadSlab(tag,mat,[[x1,y0,z0],[x0,y0,z0],[a0,yr,zc],[a1,yr,zc]],th,fl);
@@ -150,7 +150,7 @@ box('3','brick',44.6,54.4,8.6,GE+.1,10.3,10.9);
   // addition: brick box under a near-flat dark standing-seam roof (draining to the rear), dark fascia (all of it: the addition state only)
   PH='a';
   quadSlab('roof','addRoof',[[-21.85,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(-2.0)+.12,-2.0],[0.2,addRoofY(32.85)+.12,32.85],[-21.85,addRoofY(32.85)+.12,32.85]],.3,'new');
-  polyWall('2','addExt','z',-21.5,.6,[[-2.09,3.85],[32.94,3.85],[32.94,4.61],[-2.09,3.91]]);
+  polyWall('2','addExt','z',-21.5,.6,[[-2.09,4.6],[32.94,4.6],[32.94,5.36],[-2.09,4.66]]);
   box('roof','addFascia',-21.99,0.55,addRoofY(32.85)-.45,addRoofY(32.85)+.2,32.75,32.99);   // (fascia: dark, or the house's white with white siding)
   box('roof','addFascia',-21.99,0.55,addRoofY(-2)-.45,addRoofY(-2)+.2,-2.14,-1.9);   // (a little proud of the cladding, whose wraps round the corners reach 2.11 and 32.96 / x -21.96)
   // (the roof's two east corners, past the house's walls, reach the square cladding corners at x 0.44)
@@ -160,7 +160,7 @@ box('3','brick',44.6,54.4,8.6,GE+.1,10.3,10.9);
   const cy=z=>addRoofY(z)-.45;
   quadSlab('C2','ceiling',[[-21.2,cy(-1.35),-1.35],[-0.3,cy(-1.35),-1.35],[-0.3,cy(12.7),12.7],[-21.2,cy(12.7),12.7]],.1);
   for(let z=-0.6;z<=12.4;z+=2.6)beam('C2','beam',[-21.1,cy(z)-.17,z],[-0.4,cy(z)-.17,z],.35,.3);
-  box('2','wall',-4.9,0,3.45,3.85,12.7,13.1);
+  box('2','wall',-4.9,0,4.2,4.6,12.7,13.1);
   // the addition on nine piers and three beams: a closed soffit under the whole floor, three built-up wood beams running east-west (their
   // east ends bear on the house's wall; the street-side concrete wall carries the south edge), each on three 1 ft wood posts standing on
   // 2 ft concrete footings at grade (the patio pavers under the north row)
