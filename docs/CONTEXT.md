@@ -35,6 +35,8 @@ The owner approved this plan on 2026-10-23. Work through the steps in order.
 
 ## Recent changes (newest first)
 
+- 2026-12-01 **All-rights-reserved licence.** The owner chose a proprietary `LICENSE` (no use, copying or redistribution without written permission; the house is a private residence, so its plans, photos and models may not be used to locate, surveil, appraise or recreate it, or to train AI). Third-party parts keep their own licences. `package.json` has `"license": "UNLICENSED"`; the README ends with a License section.
+
 - 2026-11-12 **Photo for Gemini: wider lens, 20 mm (was 24 mm).** `PHOTO.lensMM` 20: about 84° across instead of 74°, so more of the room is in frame. The shot notes take the lens from `PHOTO.lensMM`; the Gemini skill, CLAUDE.md and the button tooltip now say 20 mm.
 
 - 2026-11-12 **Photo for Gemini: shot notes describe the sunlight and the real materials.** `14-photo.js`:

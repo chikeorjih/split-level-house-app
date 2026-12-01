@@ -2,6 +2,7 @@
   "name": "split-level-house",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "description": "Interactive 3D walkthrough of a split-level house with a four-seasons addition and a new deck.",
   "scripts": {

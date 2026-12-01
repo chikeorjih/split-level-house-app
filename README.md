@@ -124,3 +124,7 @@ A published artifact must stay under 16 MB. The build is about 7 MB, most of it 
 - **Furniture models:** supplied by the owner (see [`assets/models/manifest.json`](assets/models/manifest.json)). Models downloaded from Sketchfab record their author and licence there. Product names are used only to describe the pieces modelled.
 - **Rug patterns:** photos supplied by the owner.
 - **Font:** [Archivo](https://fonts.google.com/specimen/Archivo) (SIL Open Font License).
+
+## License
+
+Copyright (c) 2026 Chike Orjih. All rights reserved. This repository depicts a private residence; no part of it may be used, copied or redistributed without written permission. See [`LICENSE`](LICENSE). Third-party components keep their own licences, listed above.

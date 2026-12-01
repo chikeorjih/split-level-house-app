@@ -1,0 +1,65 @@
+Copyright (c) 2026 Chike Orjih. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL
+
+This repository and everything in it (the "Materials") are the exclusive
+property of Chike Orjih (the "Owner"). The Materials include, without
+limitation: source code, scripts, tests, build output, 3D geometry and scene
+data, floor plans, elevations, dimensions, room layouts, concept plans for
+additions and decks, photographs, renders, textures, models, documentation
+and any images, video or other output produced by running the software.
+
+1. NO LICENSE GRANTED
+
+   No license or right of any kind is granted to you, by implication,
+   estoppel or otherwise. Without the Owner's prior written permission, you
+   may not use, copy, reproduce, modify, adapt, translate, merge, publish,
+   display, perform, distribute, sublicense, sell, rent, lease or create
+   derivative works of the Materials, in whole or in part, by any means or
+   in any medium.
+
+   The fact that you can see, download or clone the Materials (for example
+   because the repository is hosted on a public service) does not grant you
+   any of these rights.
+
+2. PRIVATE RESIDENCE
+
+   The Materials depict a real, privately owned and occupied residence. The
+   plans, dimensions, layouts, photographs and models describe the interior
+   arrangement of that home, including the location of doors, windows,
+   stairs and rooms. You may not use any part of the Materials, alone or
+   combined with other information, to:
+
+   (a) identify, locate or publicise the address or owners of the property;
+   (b) plan or facilitate entry to, surveillance of, or any harm to the
+       property or its occupants;
+   (c) market, appraise, list, insure or otherwise commercially evaluate the
+       property;
+   (d) train, fine-tune or evaluate machine-learning or AI models, or build
+       datasets; or
+   (e) recreate the home, or any part of its design, in another work.
+
+3. THIRD-PARTY COMPONENTS
+
+   Third-party software included in or downloaded by this repository (for
+   example three.js under vendor/ and node_modules/) remains under its own
+   license. Imported furniture models and textures remain subject to the
+   licenses and attributions of their original authors. This notice does not
+   change those licenses; it covers only the Owner's own work and the
+   depiction of the property.
+
+4. REMOVAL ON REQUEST
+
+   If you have obtained a copy of the Materials without the Owner's written
+   permission, you must delete all copies in your possession on request.
+
+5. NO WARRANTY
+
+   THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED. THEY ARE NOT ARCHITECTURAL, ENGINEERING OR CONSTRUCTION
+   DOCUMENTS AND MUST NOT BE RELIED ON FOR BUILDING, PERMITTING OR SAFETY
+   PURPOSES. IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE MATERIALS.
+
+For permission requests, contact the Owner through the repository's hosting
+account.
